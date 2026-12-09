@@ -1,0 +1,55 @@
+# Plantagotchi – Testing
+
+How we check that every requirement in [04-requirements.md](04-requirements.md) is met. There are two kinds of test:
+
+1. **Manual tests:** a person runs them on the real hardware. They're the only way to check timing, voltages and how the device behaves.
+2. **Agent checks:** AI agents, each in its own fresh context, read the code and report whether each requirement is met, with evidence.
+
+Run the tests before merging a PR.
+
+## Agent checks
+
+Each agent checks one group of requirements by reading the code. An agent runs in a **separate, fresh context**, such as a new Claude Code session or subagent. It has no memory of writing the code, so it checks what the code actually does, not what someone meant it to do.
+
+### Rules for every agent
+
+- **Read only.** Don't change any code. Report problems and leave the fixes to the owner of that code.
+- **Trust the code, not the comments.** A comment or doc saying something is done is not evidence. Find the line that does it.
+- **Give evidence.** Every verdict cites `file:line`.
+- **Say what you can't check.** Timing, voltages and anything physical are "needs manual test".
+- **One verdict per requirement:** `MET`, `PARTLY MET`, `NOT MET` or `NEEDS MANUAL TEST`.
+
+### Prompt
+
+Start each agent with this prompt, filling in the requirement IDs it should check:
+
+```
+You are checking whether the Plantagotchi firmware meets requirements
+<RT1–RT8>.
+
+Read docs/04-requirements.md for the requirements, and docs/05-architecture.md
+and docs/08-testing.md for the design and these rules. Then read the code.
+
+For each requirement, give one verdict (MET, PARTLY MET, NOT MET or NEEDS MANUAL
+TEST), the file:line evidence, and one sentence explaining why. Judge only what
+the code does; don't count comments or docs as evidence. Don't edit any files.
+
+Write the report to docs/test-reports/<YYYY-MM-DD>-<IDs>.md using the format in
+docs/08-testing.md, and end with a list of the NOT MET and PARTLY MET items.
+```
+
+### Report format
+
+```markdown
+# RT1–RT8 – 2026-12-14 – commit abc1234
+
+| ID | Verdict | Evidence | Why |
+| --- | --- | --- | --- |
+| RT2 | MET | firmware/components/drivers/tick.c:31 | ISR only calls vTaskNotifyGiveFromISR and yields |
+| RT6 | NEEDS MANUAL TEST | – | Jitter can only be measured on the device |
+
+## To fix
+- RT5 (NOT MET): ctrl_task.c:88 sends to telemetry_q with portMAX_DELAY instead of 0.
+```
+
+Reports go in `docs/test-reports/`. The owner of each failing item fixes it, and the same agent check is run again on the new commit.
