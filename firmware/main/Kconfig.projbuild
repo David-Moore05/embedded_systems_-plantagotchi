@@ -1,0 +1,19 @@
+# Set these with:  idf.py menuconfig  ->  "L16 settings"  (menu copied from the L16 sample)
+# They end up in sdkconfig: keep sdkconfig out of git (it holds the Wi-Fi password).
+menu "L16 settings"
+    config WIFI_SSID
+        string "Wi-Fi SSID (2.4 GHz)"
+        default "cs4447-lab"
+    config WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+    config BROKER_URI
+        string "MQTT broker URI"
+        default "mqtt://test.mosquitto.org"
+        help
+            test.mosquitto.org is a public test broker: anyone can read what is
+            published there and publish to our topics.
+    config TEAM_NAME
+        string "Team name (used in topic names)"
+        default "plantagotchi"
+endmenu
