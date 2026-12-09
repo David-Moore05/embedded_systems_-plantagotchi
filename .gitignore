@@ -1,0 +1,12 @@
+# ESP-IDF: sdkconfig holds the Wi-Fi password and broker settings
+sdkconfig
+sdkconfig.old
+build/
+managed_components/
+
+# Python
+__pycache__/
+.venv/
+
+# macOS
+.DS_Store
