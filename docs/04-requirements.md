@@ -1,6 +1,6 @@
 # Plantagotchi – Requirements
 
-CS4447 Embedded Real-Time Systems · Sources: *CS4447 Embedded Project Spec* (draft) and [initial-plan.md](initial-plan.md)
+CS4447 Embedded Real-Time Systems · Sources: [the course spec](01-CS4447%20Embedded%20Project%20Spec.pdf) (draft) and [03-initial-plan.md](03-initial-plan.md)
 
 The Plantagotchi is a plant pot companion. It reads soil moisture, light and temperature, shows the plant's mood as a face on a 16x2 LCD with an RGB LED, waters the plant automatically (shown by a blue LED), and reports to a host over MQTT.
 
@@ -22,13 +22,12 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 | --- | --- | --- |
 | RT1 | 1 | Must have at least 3 FreeRTOS tasks at different priorities, each with a stated reason. Plan: `ctrl` 6, `display` 4, `cmd` 3, `mqtt_pub` 2, `stats` 1, ranked rate-monotonically. |
 | RT2 | 2 | A hardware timer ISR (GPTimer) must wake `ctrl` every 100 ms using `vTaskNotifyGiveFromISR()` and do nothing else. |
-| RT3 | 2 | A button ISR must debounce (30 ms) and wake `display` using `xTaskNotifyFromISR()`. |
-| RT4 | 3 | Tasks must pass data only through queues. There must be at least one two-way exchange: commands go in through `cmd_q` and `settings_q`, and telemetry and replies come out through `telemetry_q` and the status topic. |
-| RT5 | 4 | `ctrl` must read all sensors and run the waterer every 100 ms, and finish each cycle before the next tick. |
-| RT6 | 4 | `ctrl` must never block on another task. Every send from `ctrl` uses a timeout of 0. |
-| RT7 | 4 | The tick jitter must stay under 1 ms, with 0 deadline misses, under network load, during disconnects and when a low-priority task is overloaded. |
-| RT8 | 7 | `ctrl` must count deadline misses (when `ulTaskNotifyTake()` returns more than 1) and record the worst-case period. `stats` prints these figures, never `ctrl`. |
-| RT9 | — | Should pin real-time tasks to core 1 and Wi-Fi/MQTT to core 0 (spec stretch goal). |
+| RT3 | 3 | Tasks must pass data only through queues. There must be at least one two-way exchange: commands go in through `cmd_q` and `settings_q`, and telemetry, events and replies come out through `telemetry_q` and the `reply` topic. |
+| RT4 | 4 | `ctrl` must read all sensors and run the waterer every 100 ms, and finish each cycle before the next tick. |
+| RT5 | 4 | `ctrl` must never block on another task. Every send from `ctrl` uses a timeout of 0. |
+| RT6 | 4 | The tick jitter must stay under 1 ms, with 0 deadline misses, under network load, during disconnects and when a low-priority task is overloaded. |
+| RT7 | 7 | `ctrl` must count deadline misses (when `ulTaskNotifyTake()` returns more than 1) and record the worst-case period. `stats` prints these figures, never `ctrl`. |
+| RT8 | — | Should pin real-time tasks to core 1 and Wi-Fi/MQTT to core 0 (spec stretch goal). |
 
 ## 3. Sensing and outputs (spec 5)
 
@@ -40,7 +39,6 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 | IO4 | Must set the RGB LED to the mood colour: Happy green, Okay amber, Sad red, Dead off. |
 | IO5 | Must drive the blue "pump" LED (GPIO 13) from the waterer. |
 | IO6 | All LCD writes must happen in `display`, and only changed fields are redrawn. |
-| IO7 | A button press should show a 3 s status page (Wi-Fi, MQTT, waterer state). |
 
 ## 4. Plant behaviour
 
@@ -72,12 +70,12 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 | --- | --- |
 | H1 | Must use our own protocol over MQTT, defined in the plan's Host protocol section. Topics live under `cs4447/plantagotchi/`: `telemetry`, `event`, `stats`, `reply` and `status` go out, and `cmd` comes in. Every outgoing message is JSON carrying `v` (version) and `seq`. |
 | H2 | Must publish telemetry every second (QoS 0): `t_ms`, `m`, `l`, `t`, `mood`, `reason`, `pump`, `misses`. |
-| H3 | Must publish an `event` (QoS 1) on boot, mood change, waterer change and button poke. |
+| H3 | Must publish an `event` (QoS 1) on boot, mood change and waterer change. |
 | H4 | Must publish `stats` every 10 s: CPU % and free stack per task, worst period, execution and redraw times, misses, free heap, backlog and dropped count. |
 | H5 | Must accept the text commands `period <ms>`, `set <name> <value>`, `status` and `load <percent>`. Each gets one JSON reply on `reply` with `ok` and `msg`. |
 | H6 | Must publish a retained `online` on `status`, with `offline` as the last will. |
 | H7 | Must keep up to 64 telemetry and event messages while offline (dropping the oldest when full) and publish them on reconnect. |
-| H8 | Wi-Fi must reconnect with exponential backoff (0.5 s up to 30 s). Control must keep working whether the host is connected or not (see RT7). |
+| H8 | Wi-Fi must reconnect with exponential backoff (0.5 s up to 30 s). Control must keep working whether the host is connected or not (see RT6). |
 | H9 | A Python host script (`paho-mqtt`) must print every device message and send typed commands. Grafana shows the data. |
 
 ## 7. Timing evidence (spec 7)

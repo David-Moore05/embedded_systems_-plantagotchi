@@ -29,11 +29,11 @@ Every mandatory requirement has a planned answer; requirement 4 depends on the a
 | # | Requirement | How the Plantagotchi meets it |
 | --- | --- | --- |
 | 1 | 3+ prioritised tasks | Five tasks with rate-monotonic priorities: control, display, command, MQTT publish, stats (see Software architecture) |
-| 2 | ISR deferring to a task | Timer ISR wakes the control task every 100 ms; button ISR wakes the display task. Both use `FromISR` notifications |
+| 2 | ISR deferring to a task | Timer ISR wakes the control task every 100 ms with a `FromISR` notification |
 | 3 | Queues, incl. bi-directional | Telemetry queue (control to MQTT) and command queue (MQTT to command task), with replies on the reply topic |
 | 4 | Real-time control | Auto-waterer: bang-bang control with hysteresis and a safety timeout, every 100 ms, in the highest-priority task |
 | 5 | Sensor or actuator | Soil moisture and light on the ADC, an LM35 temperature sensor, an I2C LCD, an RGB LED module and the blue waterer LED |
-| 6 | External interface | MQTT to the course broker: telemetry out, commands in, Grafana dashboard plus a small host script |
+| 6 | External interface | MQTT to the public broker `test.mosquitto.org`: telemetry out, commands in, Grafana dashboard plus a small host script |
 | 7 | Timing evidence | Task timing logged in code (period, execution time, worst case), deadline-miss counters, and an overload test showing control is unaffected |
 
 A display that only *shows* the plant's state is monitoring, not control. The waterer is what makes requirement 4 hard to argue with, so it should be built in week 1, not left until the end.
@@ -50,8 +50,7 @@ All analog sensors go on ADC1 pins, because ADC2 stops working while Wi-Fi is on
 | 16x2 LCD + I2C backpack | Face and readings | I2C | SDA 21, SCL 22 | Usually a 5 V part: see the level-shifting note below |
 | Digital RGB LED module V1.0 | Mood colour | LEDC PWM ×3 | R 25, G 26, B 27 | Amber = red plus a little green. Check whether it has resistors on board (most modules do) |
 | Blue LED | Waterer "pump on" | GPIO | 13 | Stands in for a pump or valve |
-| Push button | Poke the plant | GPIO interrupt | 4 | Internal pull-up, active low |
-| 3D-printed case | Holds the board, LCD and LEDs | – | – | Designed and printed by David; leave openings for the LCD, button and sensor leads |
+| 3D-printed case | Holds the board, LCD and LEDs | – | – | Designed and printed by David; leave openings for the LCD and sensor leads |
 
 The LM35 temperature is simply T (°C) = Vout (mV) / 10, using the ADC's calibrated millivolt reading.
 
@@ -65,24 +64,23 @@ With only 0.3 V of headroom, the current and brightness vary a lot between parts
 
 ## Software architecture
 
-Five application tasks with rate-monotonic priorities (shorter period, higher priority), two ISRs, and four queues; the control loop owns all sensor and setpoint state, so no task shares variables through locks.
+Five application tasks with rate-monotonic priorities (shorter period, higher priority), one ISR, and four queues; the control loop owns all sensor and setpoint state, so no task shares variables through locks.
 
 ### Tasks
 
 | Task | Priority | Core | Trigger | Job | Stack (start, then measure) |
 | --- | --- | --- | --- | --- | --- |
 | `ctrl` | 6 | 1 | Every 100 ms (timer ISR) | Read sensors, run the waterer, work out the mood, send telemetry every 1 s | 4096 B |
-| `display` | 4 | 1 | Mood change or button poke, at most every 250 ms | Redraw the face and readings on the LCD, and set the RGB LED colour | 4096 B |
+| `display` | 4 | 1 | Mood change, at most every 250 ms | Redraw the face and readings on the LCD, and set the RGB LED colour | 4096 B |
 | `cmd` | 3 | 0 | Command arrives | Parse commands, pass settings to `ctrl`, reply on the reply topic | 3072 B |
 | `mqtt_pub` | 2 | 0 | Telemetry in its queue | Publish JSON readings; hold a backlog while offline | 4096 B |
 | `stats` | 1 | 0 | Every 10 s | Print `vTaskGetRunTimeStats()`, stack high-water marks and deadline-miss counts | 3072 B |
 
 Wi-Fi and the MQTT client stay on core 0, so the control loop on core 1 never waits on the network. Pinning the real-time tasks to core 1 is the spec's stretch goal; justify it in the interview with the overload test.
 
-### Interrupts
+### Interrupt
 
 - **Control tick.** A GPTimer alarm every 100 ms. Its callback runs in ISR context (`IRAM_ATTR`) and only calls `vTaskNotifyGiveFromISR()` to wake `ctrl`. Use GPTimer rather than the default `esp_timer`, whose callbacks run in a task, not an ISR.
-- **Poke button.** A falling-edge GPIO interrupt. It ignores edges within 30 ms of the last one (debounce, timestamped with `esp_timer_get_time()`), then calls `xTaskNotifyFromISR()` to wake `display`.
 
 ### Queues
 
@@ -95,7 +93,7 @@ Wi-Fi and the MQTT client stay on core 0, so the control loop on core 1 never wa
 
 The bi-directional exchange for requirement 3: commands travel in through `cmd_q` and `settings_q`, and readings and events travel out through `telemetry_q`, and replies on the reply topic. Every send from `ctrl` uses a timeout of 0, so a slow or disconnected host can never delay control.
 
-&#91;embedded content: data flow · 2 ISRs, 4 tasks, 4 queues\]
+&#91;embedded content: data flow · 1 ISR, 4 tasks, 4 queues\]
 
 Commands reach `ctrl` only through `settings_q`, and readings leave only through `telemetry_q`, so nothing on core 0 can block the control loop.
 
@@ -124,7 +122,6 @@ When several Sad reasons apply, show the most urgent: THIRSTY, then SOGGY, HOT, 
 - **Mood text fits 12 characters.** That is why the Sad reasons are one short word: `SAD: THIRSTY` is exactly 12.
 - **Only 8 custom characters at a time.** The LCD controller (HD44780) stores 8 custom glyphs, and each face uses 6 (3 columns × 2 rows). Load the current mood's glyphs when the mood changes, then draw. The 2 spare slots hold a closed-eye frame so the face can blink every few seconds.
 - **I2C writes are slow.** Each character takes several I2C bytes through the backpack, so a full redraw can take tens of milliseconds. Rewrite only the fields that changed, and keep all LCD work in `display`, never in `ctrl`. Measure one redraw and put the number in the timing evidence.
-- **Poke button.** A press shows a status page for 3 s (Wi-Fi and MQTT connected or not, waterer state), then returns to the face. Useful in the demo and for debugging.
 
 ## Real-time control: the auto-waterer
 
@@ -157,12 +154,16 @@ Pull the moisture sensor out of the soil (it reads dry) and the blue LED comes o
 
 Spec requirement 6 asks for "a simple protocol your team designs", so the protocol is ours. The L16 sample only supplies the Wi-Fi and MQTT client code. We define the topics, the message formats and the commands below. Every message from the device is one JSON object, and every message carries `v` (protocol version) and `seq` (a counter per topic), so the host can spot gaps after a disconnect.
 
+The broker is the public `test.mosquitto.org`, set by `BROKER_URI` in menuconfig. Anyone can read and publish to its topics, which is acceptable for this project.
+
 ### Topics (under `cs4447/plantagotchi/`)
+
+The prefix is built as `cs4447/` + `CONFIG_TEAM_NAME` (`MQTT_TOPIC_ROOT` in `net/include/mqtt.h`), and `TEAM_NAME` is set to `plantagotchi` in menuconfig.
 
 | Topic | Direction | QoS | Sent | Content |
 | --- | --- | --- | --- | --- |
 | `telemetry` | Device → host | 0 | Every 1 s (changeable with `period`) | Readings, mood and waterer state |
-| `event` | Device → host | 1 | When something changes | Boot, mood change, waterer change, button poke |
+| `event` | Device → host | 1 | When something changes | Boot, mood change, waterer change |
 | `stats` | Device → host | 0 | Every 10 s | Timing and resource figures |
 | `cmd` | Host → device | 1 | On demand | A text command |
 | `reply` | Device → host | 1 | Once per command | The result of that command |
@@ -189,7 +190,6 @@ Spec requirement 6 asks for "a simple protocol your team designs", so the protoc
 | `boot` | `reset` (reset reason), `fw` (firmware version) | Once after start-up |
 | `mood` | `from`, `to`, `reason` | The mood changes |
 | `pump` | `from`, `to`, `m` | The waterer changes state, including a timeout into lockout |
-| `poke` | – | The button is pressed |
 
 **Stats**: the figures for the timing evidence and the resource summary slide.
 
@@ -282,10 +282,8 @@ All the parts are in hand, so the main risks are electrical (the LCD's 5 V backp
 | LCD is a 5 V part | Could damage the I2C pins | Check the module first; level shifter or 3.3 V pull-ups |
 | LM35 powered from 3.3 V by mistake | Wrong or no temperature readings | Wire +Vs to the 5 V pin; only Vout goes to the ESP32 |
 | Blue LED dim at 3.3 V | Waterer hard to see in the demo | 33 Ω resistor, or drive it through a transistor from 5 V |
-| Course broker or Wi-Fi down on the day | Host interface fails in the interview | Rehearse on a phone hotspot; control keeps working regardless, which is itself worth showing |
-| ESP-IDF 6 vs the v5 sample code | L16 build may fail | If the `mqtt` component is missing, add it with `idf.py add-dependency "espressif/mqtt"` |
+| Broker or Wi-Fi down on the day | Host interface fails in the interview | Rehearse on a phone hotspot; control keeps working regardless, which is itself worth showing |
 
 **Open questions**
 
 - [ ] Is the LCD backpack pulling SDA and SCL up to 5 V? Check: power the LCD from 5 V with SDA and SCL *not* connected to the ESP32, and measure SDA to GND with a multimeter. About 5 V means a level shifter is needed.
-- [ ] Change `BROKER_URI` in menuconfig from the default `test.mosquitto.org` (public: anyone can read it) to the course broker from Brightspace.
