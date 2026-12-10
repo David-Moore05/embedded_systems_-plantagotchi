@@ -1,0 +1,12 @@
+# sdkconfig.defaults – Settings every build starts from.
+# The Wi-Fi and broker settings are not here: set them in menuconfig
+# ("L16 settings"), which writes them to sdkconfig (never committed).
+
+# Per-task CPU use for the stats task: vTaskGetRunTimeStats() (T4).
+# This also turns on the trace facility and stats formatting functions.
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+
+# Keep the network on core 0, away from the real-time tasks on core 1 (RT8).
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
+CONFIG_MQTT_TASK_CORE_SELECTION_ENABLED=y
+CONFIG_MQTT_USE_CORE_0=y
