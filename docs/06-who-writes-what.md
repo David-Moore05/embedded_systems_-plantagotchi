@@ -10,8 +10,8 @@ Everything below is in the order to work on it. Update the Status column as you 
 | --- | --- | --- |
 | Project docs | `docs/`, `CLAUDE.md` | Done |
 | Project setup | `firmware/`, `main/main.c`, `main/config.h` | Blocked on pins from `07-wiring.md` |
-| Shared types and every module's header | `components/logic/plant_types.h`, all `*.h` | Not started |
-| Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Not started |
+| Shared types and every module's header | `components/logic/plant_types.h`, all `*.h` | In progress |
+| Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | In progress |
 | Task skeletons (empty loops) | `main/tasks/` | Not started |
 | Wi-Fi and MQTT (started from L16) | `components/net/` | Not started |
 | Protocol | `components/protocol/` | Not started |

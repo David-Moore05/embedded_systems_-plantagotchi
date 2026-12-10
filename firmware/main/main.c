@@ -4,12 +4,9 @@
  * app_main follows the start-up order in docs/05-architecture.md. Steps that
  * aren't written yet are marked TODO and filled in as each area is done.
  */
-#include "freertos/FreeRTOS.h"
-#include "freertos/event_groups.h"
-#include "freertos/queue.h"
 #include "nvs_flash.h"
 #include "esp_err.h"
-#include "config.h"
+#include "app_queues.h"
 #include "wifi.h"
 #include "mqtt.h"
 
@@ -29,10 +26,8 @@ void app_main(void)
     /* 1. NVS */
     nvs_init();
 
-    /* 2. Queues, mailboxes and the event group (TODO: move to app_queues.c) */
-    EventGroupHandle_t net_events = xEventGroupCreate();
-    QueueHandle_t cmd_q = xQueueCreate(CMD_QUEUE_LEN, sizeof(mqtt_cmd_t));
-    configASSERT(net_events && cmd_q);
+    /* 2. Queues, mailboxes and the event group */
+    app_queues_init();
 
     /* 3. Drivers: sensors, LCD, RGB LED, pump off (TODO: needs the pins) */
 
