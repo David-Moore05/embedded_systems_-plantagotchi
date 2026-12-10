@@ -48,4 +48,4 @@ idf.py size
 - **Follow the conventions in `05-architecture.md`:** layers, one owner per resource, no magic numbers or strings, a header comment at the top of every file, and code kept as simple and readable as possible.
 - **Stay inside the task:** only change the files the task is about. Other people own other areas (see `06-who-writes-what.md`).
 - **Never commit `sdkconfig` or anything holding secrets** (the Wi-Fi password, broker credentials).
-- **Git:** work on a branch, never on `main`, and merge through a PR. Before opening the PR, update the area's status in `docs/06-who-writes-what.md` (Done, or Blocked on what), so the change lands with the work. Run the checks in `08-testing.md` before merging.
+- **Git:** work on a branch, never on `main`, and merge through a PR. Before opening the PR, update the area's status in `docs/06-who-writes-what.md` (Done, In progress, or Blocked on what), so the change lands with the work. Run the checks in `08-testing.md` before merging.
