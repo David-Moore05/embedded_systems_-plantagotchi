@@ -36,7 +36,7 @@ plantagotchi/
 │       │   ├── plant_types.h    reading_t, mood_t, reason_t, pump_state_t, plant_state_t, telemetry_t, event_t
 │       │   ├── mood.c/.h        Mood rules, Sad-reason priority, hysteresis
 │       │   ├── waterer.c/.h     Idle / Watering / Lockout state machine
-│       │   ├── settings.c/.h    setting_id_t, settings_t; thresholds, defaults, names and valid ranges
+│       │   ├── settings.c/.h    setting_id_t, settings_t; period and waterer settings, defaults, names and valid ranges
 │       │   └── test/            Unit tests (Unity), one file per module
 │       ├── protocol/            Pure C: builds JSON, parses commands
 │       │   └── protocol.c/.h
@@ -80,7 +80,7 @@ Each layer may use only the layers below it. Each component's `CMakeLists.txt` l
 | --- | --- | --- | --- |
 | App | `main/main.c` | Everything | Creates queues, starts tasks and the tick ISR |
 | Tasks | `main/tasks/` | logic, protocol, drivers, net, FreeRTOS | `ctrl_task` reads sensors, steps the waterer, sends telemetry |
-| Logic and protocol | `components/logic`, `components/protocol` | Each other and the C library only | `mood_update(&state, &reading, &settings)` |
+| Logic and protocol | `components/logic`, `components/protocol` | Each other and the C library only | `mood_update(&state, &reading, &reason)` |
 | Drivers and net | `components/drivers`, `components/net` | ESP-IDF, and the types in `plant_types.h` | `sensors_read(&reading)` |
 
 Drivers don't read `config.h`. `main.c` passes them their pins in their `*_init()` call, so every pin number lives in one file.
@@ -143,7 +143,7 @@ These are the main public functions. Anything not listed in a header is `static`
 ```c
 /* logic/mood.h */
 void        mood_init(mood_state_t *s);
-mood_t      mood_update(mood_state_t *s, const reading_t *r, const settings_t *cfg, reason_t *reason);
+mood_t      mood_update(mood_state_t *s, const reading_t *r, reason_t *reason);
 
 /* logic/waterer.h */
 void         waterer_init(waterer_t *w);
@@ -214,9 +214,9 @@ Every literal number or string with a meaning gets a name, defined in one place:
 | What | Where | Example |
 | --- | --- | --- |
 | Pins, priorities, cores, stack sizes, periods, queue depths | `main/config.h` | `#define CTRL_PERIOD_MS 100` |
-| Thresholds, their names, defaults and valid ranges | `logic/settings.c` (one table) | `{ "water_on", 30, 0, 100 }` |
+| Settings (period and waterer), their names, defaults and valid ranges | `logic/settings.c` (one table) | `{ "water_on", 30, 0, 100 }` |
 | MQTT topics, JSON keys, command words, reply texts | `protocol/protocol.h` | `#define TOPIC_TELEMETRY "telemetry"` |
-| Fixed numbers only one module uses | The top of that module's `.c` file | `#define MOOD_HYSTERESIS 3` in `logic/mood.c` |
+| Fixed numbers only one module uses, such as the mood thresholds | The top of that module's `.c` file | `#define MOOD_HYSTERESIS 3` in `logic/mood.c` |
 | Mood and Sad-reason texts for the LCD | `logic/mood.c` (one table, indexed by `mood_t` / `reason_t`) | `"THIRSTY"` |
 | Calibration values | `drivers/sensors.c` | `#define MOISTURE_ADC_DRY 2900` |
 

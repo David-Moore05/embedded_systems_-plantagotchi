@@ -99,7 +99,7 @@ Commands reach `ctrl` only through `settings_q`, and readings leave only through
 
 ## Mood logic and display
 
-The mood comes from fixed bands for each reading, checked in order from Dead to Happy, with 3 units of hysteresis so the face doesn't flicker at a boundary. All thresholds are starting values to tune after calibration, and each can be changed by a command.
+The mood comes from fixed bands for each reading, checked in order from Dead to Happy, with 3 units of hysteresis so the face doesn't flicker at a boundary. All thresholds are starting values to tune after calibration. They are fixed in the code; only the waterer's settings can be changed by command.
 
 ### Mood rules (first match wins)
 
@@ -215,7 +215,7 @@ Commands are short text lines, so you can type them straight into the host scrip
 | Command | Effect | `msg` in the reply |
 | --- | --- | --- |
 | `period <ms>` | Telemetry period, 500–60000 ms | `period 2000 ms` |
-| `set <name> <value>` | Change a threshold, e.g. `set water_on 30` | `water_on 30` |
+| `set <name> <value>` | Change a waterer setting, e.g. `set water_on 30` | `water_on 30` |
 | `status` | Report all current settings | `water_on 30 water_off 45 …` |
 | `load <percent>` | Make `stats` burn CPU, for the overload test | `load 80` |
 
