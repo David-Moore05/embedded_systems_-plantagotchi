@@ -2,14 +2,14 @@
 
 The work is split by feature, so each person owns one part end to end. People connect only through headers and queues, so everyone can work in parallel against stubs.
 
-Everything below is in the order to work on it. Update the Status column as you go: Not started, In progress or Done (when its PR is merged).
+Everything below is in the order to work on it. Update the Status column as you go: Not started, In progress, Blocked (say on what) or Done (when its PR is merged).
 
 ## Emer – the skeleton and everything the host sees
 
 | Area | Files | Status |
 | --- | --- | --- |
 | Project docs | `docs/`, `CLAUDE.md` | Done |
-| Project setup | `firmware/`, `main/main.c`, `main/config.h` | Not started |
+| Project setup | `firmware/`, `main/main.c`, `main/config.h` | Blocked on pins from `07-wiring.md` |
 | Shared types and every module's header | `components/logic/plant_types.h`, all `*.h` | Not started |
 | Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Not started |
 | Task skeletons (empty loops) | `main/tasks/` | Not started |
