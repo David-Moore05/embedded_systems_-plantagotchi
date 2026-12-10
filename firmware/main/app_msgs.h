@@ -10,36 +10,7 @@
 #include "plant_types.h"
 #include "settings.h"
 
-/* mood_mbox: ctrl → display, and the body of each telemetry message. */
-typedef struct {
-    reading_t    reading;
-    mood_t       mood;
-    reason_t     reason;
-    pump_state_t pump;
-} plant_state_t;
-
-/* One telemetry message (H2). */
-typedef struct {
-    plant_state_t plant;
-    uint32_t      misses;
-} telemetry_t;
-
-/* What an event is about (H3). */
-typedef enum {
-    EVENT_BOOT,
-    EVENT_MOOD,
-    EVENT_PUMP,
-} event_type_t;
-
-/* One event (H3). Only the part that matches type is filled in. */
-typedef struct {
-    event_type_t type;
-    union {
-        struct { int32_t reset_reason; } boot;
-        struct { mood_t from, to; reason_t reason; } mood;
-        struct { pump_state_t from, to; uint8_t moisture_pct; } pump;
-    };
-} event_t;
+/* mood_mbox carries a plant_state_t, from plant_types.h. */
 
 /* telemetry_q: ctrl → mqtt_pub. Telemetry and events share one queue, so both
  * are held while offline (H7). */

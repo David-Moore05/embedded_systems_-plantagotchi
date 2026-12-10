@@ -23,7 +23,7 @@ plantagotchi/
 │   │   ├── Kconfig.projbuild    "L16 settings" menu from the L16 sample: WIFI_SSID, WIFI_PASSWORD, BROKER_URI, TEAM_NAME
 │   │   ├── main.c               app_main: creates everything, then starts it
 │   │   ├── config.h             Pins, priorities, cores, stack sizes, periods
-│   │   ├── app_msgs.h           The types carried on each queue
+│   │   ├── app_msgs.h           The queue-only types (out_msg_t, setting_msg_t, timing); shared ones are in plant_types.h
 │   │   ├── app_queues.c/.h      Queue and event-group handles
 │   │   └── tasks/
 │   │       ├── ctrl_task.c
@@ -33,10 +33,10 @@ plantagotchi/
 │   │       └── stats_task.c
 │   └── components/
 │       ├── logic/               Pure C: no FreeRTOS, no hardware
-│       │   ├── plant_types.h    reading_t, mood_t, reason_t, pump_state_t
+│       │   ├── plant_types.h    reading_t, mood_t, reason_t, pump_state_t, plant_state_t, telemetry_t, event_t
 │       │   ├── mood.c/.h        Mood rules, Sad-reason priority, hysteresis
 │       │   ├── waterer.c/.h     Idle / Watering / Lockout state machine
-│       │   ├── settings.c/.h    setting_id_t; thresholds, defaults, names and valid ranges
+│       │   ├── settings.c/.h    setting_id_t, settings_t; thresholds, defaults, names and valid ranges
 │       │   └── test/            Unit tests (Unity), one file per module
 │       ├── protocol/            Pure C: builds JSON, parses commands
 │       │   └── protocol.c/.h
@@ -81,7 +81,7 @@ Each layer may use only the layers below it. Each component's `CMakeLists.txt` l
 | App | `main/main.c` | Everything | Creates queues, starts tasks and the tick ISR |
 | Tasks | `main/tasks/` | logic, protocol, drivers, net, FreeRTOS | `ctrl_task` reads sensors, steps the waterer, sends telemetry |
 | Logic and protocol | `components/logic`, `components/protocol` | Each other and the C library only | `mood_update(&state, &reading, &settings)` |
-| Drivers and net | `components/drivers`, `components/net` | ESP-IDF | `sensors_read(&reading)` |
+| Drivers and net | `components/drivers`, `components/net` | ESP-IDF, and the types in `plant_types.h` | `sensors_read(&reading)` |
 
 Drivers don't read `config.h`. `main.c` passes them their pins in their `*_init()` call, so every pin number lives in one file.
 
@@ -157,17 +157,21 @@ bool settings_set(settings_t *s, const char *name, int32_t value, char *err, siz
 /* protocol/protocol.h: each returns the JSON length, or -1 if buf is too small */
 int  proto_telemetry(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const telemetry_t *t);
 int  proto_event(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const event_t *e);
-int  proto_stats(char *buf, size_t len, uint32_t seq, const stats_t *s);
+int  proto_stats(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const stats_t *s);
 int  proto_reply(char *buf, size_t len, uint32_t seq, const char *cmd, bool ok, const char *msg);
 bool proto_parse_cmd(const char *text, parsed_cmd_t *out);
 
 /* drivers */
 esp_err_t sensors_init(const sensors_pins_t *pins);
 esp_err_t sensors_read(reading_t *out);
-esp_err_t lcd_init(i2c_port_t port, int sda, int scl, uint8_t addr);
+esp_err_t lcd_init(i2c_port_num_t port, int sda, int scl, uint8_t addr);
 void      lcd_write_at(uint8_t row, uint8_t col, const char *text);
+void      lcd_set_glyph(uint8_t slot, const uint8_t rows[LCD_GLYPH_ROWS]);
+void      lcd_put_glyph(uint8_t row, uint8_t col, uint8_t slot);
 void      faces_draw(mood_t mood, bool blink);
+esp_err_t rgb_led_init(int red_gpio, int green_gpio, int blue_gpio);
 void      rgb_led_set_mood(mood_t mood);
+esp_err_t pump_init(int gpio);
 void      pump_set(bool on);
 esp_err_t tick_init(uint32_t period_ms, TaskHandle_t notify);
 
