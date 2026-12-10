@@ -212,6 +212,7 @@ Every literal number or string with a meaning gets a name, defined in one place:
 | Pins, priorities, cores, stack sizes, periods, queue depths | `main/config.h` | `#define CTRL_PERIOD_MS 100` |
 | Thresholds, their names, defaults and valid ranges | `logic/settings.c` (one table) | `{ "water_on", 30, 0, 100 }` |
 | MQTT topics, JSON keys, command words, reply texts | `protocol/protocol.h` | `#define TOPIC_TELEMETRY "telemetry"` |
+| Fixed numbers only one module uses | The top of that module's `.c` file | `#define MOOD_HYSTERESIS 3` in `logic/mood.c` |
 | Mood and Sad-reason texts for the LCD | `logic/mood.c` (one table, indexed by `mood_t` / `reason_t`) | `"THIRSTY"` |
 | Calibration values | `drivers/sensors.c` | `#define MOISTURE_ADC_DRY 2900` |
 
