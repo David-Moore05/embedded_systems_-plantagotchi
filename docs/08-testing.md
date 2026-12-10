@@ -1,11 +1,21 @@
 # Plantagotchi – Testing
 
-How we check that every requirement in [04-requirements.md](04-requirements.md) is met. There are two kinds of test:
+How we check that every requirement in [04-requirements.md](04-requirements.md) is met. There are three kinds of test:
 
-1. **Manual tests:** a person runs them on the real hardware. They're the only way to check timing, voltages and how the device behaves.
-2. **Agent checks:** AI agents, each in its own fresh context, read the code and report whether each requirement is met, with evidence.
+1. **Unit tests:** small tests in code that check one module on its own.
+2. **Manual tests:** a person runs them on the real hardware. They're the only way to check timing, voltages and how the device behaves.
+3. **Agent checks:** AI agents, each in its own fresh context, read the code and report whether each requirement is met, with evidence.
 
 Run the tests before merging a PR.
+
+## Unit tests
+
+Write a unit test file after every major piece of work, such as a driver, the mood rules, the waterer or the protocol. Put it in the same PR as the code it tests.
+
+- **One file per module,** in a `test/` folder inside that module's component, e.g. `firmware/components/logic/test/test_mood.c`.
+- **Use Unity,** the test framework that comes with ESP-IDF.
+- **Test the behaviour the requirements describe,** including the edges: thresholds, hysteresis, timeouts and bad input.
+- **Every test passes** before the PR is merged.
 
 ## Agent checks
 
