@@ -36,7 +36,8 @@ plantagotchi/
 │       │   ├── plant_types.h    reading_t, mood_t, reason_t, pump_state_t
 │       │   ├── mood.c/.h        Mood rules, Sad-reason priority, hysteresis
 │       │   ├── waterer.c/.h     Idle / Watering / Lockout state machine
-│       │   └── settings.c/.h    Thresholds, defaults, names and valid ranges
+│       │   ├── settings.c/.h    Thresholds, defaults, names and valid ranges
+│       │   └── test/            Unit tests (Unity), one file per module
 │       ├── protocol/            Pure C: builds JSON, parses commands
 │       │   └── protocol.c/.h
 │       ├── drivers/             Thin wrappers over ESP-IDF drivers
@@ -63,7 +64,7 @@ plantagotchi/
     ├── 05-architecture.md       This file
     ├── 06-who-writes-what.md    Who owns which code, in the order to work on it
     ├── 07-wiring.md             Wiring and breadboard coordinates (Holly)
-    ├── 08-testing.md            Manual tests and agent checks
+    ├── 08-testing.md            Unit tests, manual tests and agent checks
     └── test-reports/            Agent check reports
 ```
 
@@ -200,6 +201,7 @@ The code should be as simple and short as it can be while still being clear. Eve
 - Use names that say what something is: `moisture_pct`, not `m` or `val`.
 - Return early instead of nesting `if`s deeply.
 - Delete dead code and commented-out code. Git keeps the history.
+- After each major piece of work, add a unit test file in the component's `test/` folder (see [08-testing.md](08-testing.md)).
 
 ### No magic numbers or strings
 
