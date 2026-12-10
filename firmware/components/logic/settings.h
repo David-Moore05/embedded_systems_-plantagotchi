@@ -6,6 +6,11 @@
  */
 #pragma once
 
+/* How far a reading must move back past a mood threshold before the mood
+ * changes back, so the face doesn't flicker at a boundary (PB2). Fixed, not
+ * a setting. */
+#define MOOD_HYSTERESIS 3
+
 /* Each setting's starting value (from docs/04-requirements.md) is in brackets. */
 typedef enum {
     SET_PERIOD_MS,          /* telemetry period (1000) */
