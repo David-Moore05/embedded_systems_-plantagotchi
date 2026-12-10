@@ -2,7 +2,7 @@
 
 The work is split by feature, so each person owns one part end to end. People connect only through headers and queues, so everyone can work in parallel against stubs.
 
-Everything below is in the order to work on it. Update the Status column as you go: Not started, In progress, Blocked (say on what) or Done (when its PR is merged).
+Everything below is in the order to work on it. Update the Status column as you go: Not started, In progress, Blocked (say on what) or Done. Update it before opening the PR, so it's in the same PR as the work.
 
 ## Emer – the skeleton and everything the host sees
 
