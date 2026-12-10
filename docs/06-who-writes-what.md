@@ -8,6 +8,7 @@ Everything below is in the order to work on it. Update the Status column as you 
 
 | Area | Files | Status |
 | --- | --- | --- |
+| Project docs: spec explained, plan, requirements, architecture, who writes what, testing, `CLAUDE.md` | `docs/`, `CLAUDE.md` | Done |
 | Project setup: build files, `main.c`, `config.h` | `firmware/`, `main/main.c`, `main/config.h` | Not started |
 | Shared types and every module's header | `components/logic/plant_types.h`, all `*.h` | Not started |
 | Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Not started |
