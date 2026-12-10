@@ -2,7 +2,7 @@
 
 The work is split by feature, so each person owns one part end to end. People connect only through headers and queues, so everyone can work in parallel against stubs.
 
-Everything below is in the order to work on it. Update the Status column as you go: Not started, In progress, Blocked (say on what) or Done (when its PR is merged).
+Everything below is in the order to work on it. Update the Status column as you go: Not started, In progress, Blocked (say on what) or Done. Update it before opening the PR, so it's in the same PR as the work.
 
 ## Emer – the skeleton and everything the host sees
 
@@ -10,8 +10,9 @@ Everything below is in the order to work on it. Update the Status column as you 
 | --- | --- | --- |
 | Project docs | `docs/`, `CLAUDE.md` | Done |
 | Project setup | `firmware/`, `main/main.c`, `main/config.h` | Blocked on pins from `07-wiring.md` |
-| Shared types and every module's header | `components/logic/plant_types.h`, all `*.h` | Not started |
-| Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Not started |
+| Shared types | `components/logic/plant_types.h`, `components/logic/settings.h` | Done |
+| Every module's header | all other `*.h` | Not started |
+| Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Done |
 | Task skeletons (empty loops) | `main/tasks/` | Not started |
 | Wi-Fi and MQTT (started from L16) | `components/net/` | Not started |
 | Protocol | `components/protocol/` | Not started |

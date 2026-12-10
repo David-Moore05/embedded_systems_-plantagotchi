@@ -3,8 +3,8 @@
  *
  * Task priorities, cores and stack sizes, periods and queue depths. The
  * values come from docs/05-architecture.md ("Tasks and what they own" and
- * "Queues and mailboxes"). Only main.c includes this file; it passes the
- * values on to the modules that need them.
+ * "Queues and mailboxes"). Only the files in main/ include it; they pass
+ * the values on to the modules that need them.
  */
 #pragma once
 
