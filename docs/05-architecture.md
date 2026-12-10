@@ -36,7 +36,7 @@ plantagotchi/
 │       │   ├── plant_types.h    reading_t, mood_t, reason_t, pump_state_t
 │       │   ├── mood.c/.h        Mood rules, Sad-reason priority, hysteresis
 │       │   ├── waterer.c/.h     Idle / Watering / Lockout state machine
-│       │   ├── settings.c/.h    Thresholds, defaults, names and valid ranges
+│       │   ├── settings.c/.h    setting_id_t; thresholds, defaults, names and valid ranges
 │       │   └── test/            Unit tests (Unity), one file per module
 │       ├── protocol/            Pure C: builds JSON, parses commands
 │       │   └── protocol.c/.h
@@ -124,7 +124,7 @@ All are created in `app_queues.c`. Their message types are in `app_msgs.h`.
 | Name | Type | Depth | Send / receive |
 | --- | --- | --- | --- |
 | `mood_mbox` | `plant_state_t` (reading, mood, reason, pump state) | 1 | `xQueueOverwrite` / `xQueueReceive` |
-| `telemetry_q` | `out_msg_t` (a telemetry or event message, tagged by type) | 64 | Send with timeout 0; if full, drop the oldest and count it in `dropped` |
+| `telemetry_q` | `out_msg_t` (a `telemetry_t` or `event_t`, tagged by type, with `t_ms`) | 64 | Send with timeout 0; if full, drop the oldest and count it in `dropped` |
 | `cmd_q` | `mqtt_cmd_t` (`char text[64]`, defined in `net/include/mqtt.h`) | 4 | MQTT handler copies the payload in, `cmd` receives |
 | `settings_q` | `setting_msg_t` (`setting_id_t id; int32_t value`) | 4 | `cmd` sends, `ctrl` drains without blocking each cycle |
 | `ctrl_timing_mbox` | `ctrl_timing_t` (worst period, worst exec, misses) | 1 | `xQueueOverwrite` / `xQueuePeek` |
@@ -155,8 +155,8 @@ void settings_defaults(settings_t *s);
 bool settings_set(settings_t *s, const char *name, int32_t value, char *err, size_t err_len);
 
 /* protocol/protocol.h: each returns the JSON length, or -1 if buf is too small */
-int  proto_telemetry(char *buf, size_t len, uint32_t seq, const plant_state_t *p, uint32_t misses);
-int  proto_event(char *buf, size_t len, uint32_t seq, const event_t *e);
+int  proto_telemetry(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const telemetry_t *t);
+int  proto_event(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const event_t *e);
 int  proto_stats(char *buf, size_t len, uint32_t seq, const stats_t *s);
 int  proto_reply(char *buf, size_t len, uint32_t seq, const char *cmd, bool ok, const char *msg);
 bool proto_parse_cmd(const char *text, parsed_cmd_t *out);
