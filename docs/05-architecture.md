@@ -26,6 +26,7 @@ plantagotchi/
 │   │   ├── app_msgs.h           The queue-only types (out_msg_t, setting_msg_t, timing); shared ones are in plant_types.h
 │   │   ├── app_queues.c/.h      Queue and event-group handles
 │   │   └── tasks/
+│   │       ├── tasks.h          One *_task_start() per task: creates it pinned to its core
 │   │       ├── ctrl_task.c
 │   │       ├── display_task.c
 │   │       ├── cmd_task.c
