@@ -7,6 +7,7 @@
 #include "nvs_flash.h"
 #include "esp_err.h"
 #include "app_queues.h"
+#include "tasks.h"
 #include "wifi.h"
 #include "mqtt.h"
 
@@ -31,7 +32,13 @@ void app_main(void)
 
     /* 3. Drivers: sensors, LCD, RGB LED, pump off (TODO: needs the pins) */
 
-    /* 4. Tasks, pinned to their cores (TODO: task skeletons) */
+    /* 4. Tasks, pinned to their cores. ctrl's handle goes to the tick timer
+     * in step 6. */
+    ctrl_task_start();
+    display_task_start();
+    TaskHandle_t stats = stats_task_start();
+    cmd_task_start(stats);
+    mqtt_pub_task_start();
 
     /* 5. Network. Control doesn't depend on it. */
     wifi_start(net_events);

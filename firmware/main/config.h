@@ -40,7 +40,6 @@
 
 /* ---- Periods ---- */
 #define CTRL_PERIOD_MS     100    /* tick ISR wakes ctrl (RT2) */
-#define BLINK_PERIOD_MS    250    /* display redraws the blink frame */
 #define STATS_PERIOD_MS    10000  /* stats publishes (H4) */
 
 /* ---- Queue depths ---- */

@@ -120,7 +120,7 @@ When several Sad reasons apply, show the most urgent: THIRSTY, then SOGGY, HOT, 
 | 1 | Bottom half of the face | blank | Readings, e.g. `M52 L70 T21C` |
 
 - **Mood text fits 12 characters.** That is why the Sad reasons are one short word: `SAD: THIRSTY` is exactly 12.
-- **Only 8 custom characters at a time.** The LCD controller (HD44780) stores 8 custom glyphs, and each face uses 6 (3 columns × 2 rows). Load the current mood's glyphs when the mood changes, then draw. The 2 spare slots hold a closed-eye frame so the face can blink every few seconds.
+- **Only 8 custom characters at a time.** The LCD controller (HD44780) stores 8 custom glyphs, and each face uses 6 (3 columns × 2 rows). Load the current mood's glyphs when the mood changes, then draw.
 - **I2C writes are slow.** Each character takes several I2C bytes through the backpack, so a full redraw can take tens of milliseconds. Rewrite only the fields that changed, and keep all LCD work in `display`, never in `ctrl`. Measure one redraw and put the number in the timing evidence.
 
 ## Real-time control: the auto-waterer

@@ -13,7 +13,7 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Shared types | `components/logic/plant_types.h`, `components/logic/settings.h` | Done |
 | Every module's header | all other `*.h` | Done |
 | Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Done |
-| Task skeletons (empty loops) | `main/tasks/` | Not started |
+| Task skeletons (empty loops) | `main/tasks/` | Done |
 | Wi-Fi and MQTT (started from L16) | `components/net/` | Blocked on a board test |
 | Protocol | `components/protocol/` | Not started |
 | Settings | `components/logic/settings*` | Not started |
