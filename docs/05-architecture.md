@@ -40,7 +40,8 @@ plantagotchi/
 │       │   ├── settings.c/.h    setting_id_t, settings_t; period and waterer settings, defaults, names and valid ranges
 │       │   └── test/            Unit tests (Unity), one file per module
 │       ├── protocol/            Pure C: builds JSON, parses commands
-│       │   └── protocol.c/.h
+│       │   ├── protocol.c/.h
+│       │   └── test/            Unit tests, run on the computer with run.sh
 │       ├── drivers/             Thin wrappers over ESP-IDF drivers
 │       │   ├── sensors.c/.h     ADC1: moisture, light, LM35
 │       │   ├── lcd.c/.h         HD44780 over the I2C backpack
@@ -216,7 +217,9 @@ Every literal number or string with a meaning gets a name, defined in one place:
 | --- | --- | --- |
 | Pins, priorities, cores, stack sizes, periods, queue depths | `main/config.h` | `#define CTRL_PERIOD_MS 100` |
 | Settings (period and waterer), their names, defaults and valid ranges | `logic/settings.c` (one table) | `{ "water_on", 30, 0, 100 }` |
-| MQTT topics, JSON keys, command words, reply texts | `protocol/protocol.h` | `#define TOPIC_TELEMETRY "telemetry"` |
+| MQTT topics, protocol version, firmware version | `protocol/protocol.h` | `#define TOPIC_TELEMETRY "telemetry"` |
+| JSON keys, command words, the names sent for each enum | `protocol/protocol.c` (format strings and name tables) | `[MOOD_HAPPY] = "happy"` |
+| Reply texts | `main/tasks/cmd_task.c` | `#define MSG_UNKNOWN "unknown command '%s'"` |
 | Fixed numbers only one module uses, such as the mood thresholds | The top of that module's `.c` file | `#define MOOD_HYSTERESIS 3` in `logic/mood.c` |
 | Mood and Sad-reason texts for the LCD | `logic/mood.c` (one table, indexed by `mood_t` / `reason_t`) | `"THIRSTY"` |
 | Calibration values | `drivers/sensors.c` | `#define MOISTURE_ADC_DRY 2900` |
