@@ -15,7 +15,7 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Done |
 | Task skeletons (empty loops) | `main/tasks/` | Done |
 | Wi-Fi and MQTT (started from L16) | `components/net/` | Blocked on a board test |
-| Protocol | `components/protocol/` | Not started |
+| Protocol | `components/protocol/` | Done |
 | Settings | `components/logic/settings*` | Not started |
 | `cmd` task | `main/tasks/cmd_task.c` | Not started |
 | `mqtt_pub` task | `main/tasks/mqtt_pub_task.c` | Not started |

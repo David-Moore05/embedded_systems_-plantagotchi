@@ -13,7 +13,16 @@
 #include <stdint.h>
 #include "plant_types.h"
 
-#define PROTO_NAME_MAX 16   /* longest setting name in a command, plus '\0' */
+#define PROTO_VERSION  1          /* "v" in every message */
+#define FW_VERSION     "0.1.0"    /* "fw" in the boot event */
+#define PROTO_NAME_MAX 16         /* longest setting name in a command, plus '\0' */
+
+/* Topics, after MQTT_TOPIC_ROOT (e.g. MQTT_TOPIC_ROOT "/" TOPIC_TELEMETRY).
+ * status and cmd are handled by net/mqtt.c. */
+#define TOPIC_TELEMETRY "telemetry"
+#define TOPIC_EVENT     "event"
+#define TOPIC_STATS     "stats"
+#define TOPIC_REPLY     "reply"
 
 /* The tasks reported in stats, in the order they are listed. */
 typedef enum {
