@@ -153,8 +153,10 @@ pump_state_t waterer_step(waterer_t *w, uint8_t moisture, int64_t now_us, const 
 bool         waterer_pump_on(const waterer_t *w);
 
 /* logic/settings.h */
-void settings_defaults(settings_t *s);
-bool settings_set(settings_t *s, const char *name, int32_t value, char *err, size_t err_len);
+void        settings_defaults(settings_t *s);
+bool        settings_find(const char *name, setting_id_t *id);
+const char *settings_name(setting_id_t id);
+bool        settings_set(settings_t *s, setting_id_t id, int32_t value, char *err, size_t err_len);
 
 /* protocol/protocol.h: each returns the JSON length, or -1 if buf is too small */
 int  proto_telemetry(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const telemetry_t *t);
