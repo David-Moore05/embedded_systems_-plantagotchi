@@ -47,7 +47,7 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 | PB1 | The mood must follow the rules below. The first match wins. |
 | PB2 | Mood changes must use 3 units of hysteresis. |
 | PB3 | When several Sad reasons apply, the most urgent must be shown: THIRSTY, SOGGY, HOT, COLD, DARK, BRIGHT. |
-| PB4 | All thresholds must be changeable by command. The values below are starting points, to be tuned after calibration. |
+| PB4 | The mood thresholds below are fixed (named constants, not settings): starting points to tune after calibration. Only the telemetry period and the waterer's on and off thresholds, timeout and lockout can be changed by command. |
 
 | Mood | Rule |
 | --- | --- |
