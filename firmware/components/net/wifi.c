@@ -16,7 +16,10 @@
 #include "sdkconfig.h"
 
 #define BACKOFF_MIN_MS  500
-#define BACKOFF_MAX_MS  30000
+#define BACKOFF_MAX_MS  30000   /* no retry ever waits longer than this (H8) */
+#define BACKOFF_FACTOR  2
+#define JITTER_PCT      25      /* each wait is moved by up to +/- this much */
+#define PCT             100
 #define US_PER_MS       1000
 
 static const char *TAG = "wifi";
@@ -36,13 +39,16 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data)
     } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
         wifi_event_sta_disconnected_t *d = data;
         xEventGroupClearBits(events, WIFI_UP);
-        /* exponential backoff with jitter: 0.5, 1, 2, 4 ... 30 s, +/- 25%
+        /* exponential backoff with jitter: 0.5, 1, 2, 4 ... 30 s, +/- 25%,
          * so a building full of devices doesn't reconnect in lock-step */
-        uint32_t jitter = esp_random() % (backoff_ms / 2 + 1);
-        uint32_t wait = backoff_ms * 3 / 4 + jitter;
+        uint32_t spread = backoff_ms * JITTER_PCT / PCT;
+        uint32_t wait = backoff_ms - spread + esp_random() % (2 * spread + 1);
+        if (wait > BACKOFF_MAX_MS) wait = BACKOFF_MAX_MS;
         ESP_LOGW(TAG, "disconnected (reason %d), retry in %lu ms", d->reason, (unsigned long)wait);
         esp_timer_start_once(retry_timer, (uint64_t)wait * US_PER_MS);
-        if (backoff_ms < BACKOFF_MAX_MS) backoff_ms *= 2;
+
+        backoff_ms *= BACKOFF_FACTOR;
+        if (backoff_ms > BACKOFF_MAX_MS) backoff_ms = BACKOFF_MAX_MS;
     }
 }
 
