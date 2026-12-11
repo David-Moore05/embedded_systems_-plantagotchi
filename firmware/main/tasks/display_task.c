@@ -1,8 +1,8 @@
 /*
  * display_task.c – Draws the face, mood and readings: core 1 (IO3, IO4, IO6).
  *
- * Woken by a new plant state on mood_mbox, or by the blink timeout. It will
- * redraw the changed LCD fields and set the RGB LED. For now it only waits.
+ * Woken by a new plant state on mood_mbox. It will redraw the changed LCD
+ * fields and set the RGB LED. For now it only waits.
  */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -19,10 +19,9 @@ static void display_task(void *arg)
     plant_state_t state;
 
     for (;;) {
-        if (xQueueReceive(mood_mbox, &state, pdMS_TO_TICKS(BLINK_PERIOD_MS)) == pdTRUE) {
+        if (xQueueReceive(mood_mbox, &state, portMAX_DELAY) == pdTRUE) {
             /* TODO: redraw what changed */
         }
-        /* TODO: blink */
     }
 }
 
