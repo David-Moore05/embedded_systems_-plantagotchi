@@ -11,15 +11,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Each setting's starting value (from docs/04-requirements.md) is in brackets. */
+/* Starting values and valid ranges are in the table in settings.c. */
 typedef enum {
-    SET_PERIOD_MS,          /* telemetry period (1000) */
+    SET_PERIOD_MS,          /* telemetry period */
 
     /* Waterer (W1, W2) */
-    SET_WATER_ON,           /* start watering below this moisture % (30) */
-    SET_WATER_OFF,          /* stop watering at this moisture % (45) */
-    SET_WATER_TIMEOUT_MS,   /* longest a watering can last (5000) */
-    SET_WATER_LOCKOUT_MS,   /* rest after a timeout (60000) */
+    SET_WATER_ON,           /* start watering below this moisture % */
+    SET_WATER_OFF,          /* stop watering at this moisture % */
+    SET_WATER_TIMEOUT_MS,   /* longest a watering can last */
+    SET_WATER_LOCKOUT_MS,   /* rest after a timeout */
 
     SET_COUNT,              /* number of settings, not a setting */
 } setting_id_t;
@@ -32,6 +32,12 @@ typedef struct {
 /* Fills s with every setting's starting value. */
 void settings_defaults(settings_t *s);
 
-/* Sets the setting called name (e.g. "water_on") to value. Returns false, with
- * the reason in err, if the name is unknown or the value is out of range. */
-bool settings_set(settings_t *s, const char *name, int32_t value, char *err, size_t err_len);
+/* Finds the setting called name (e.g. "water_on"). False if there isn't one. */
+bool settings_find(const char *name, setting_id_t *id);
+
+/* The name of a setting, as used in commands and the status reply. */
+const char *settings_name(setting_id_t id);
+
+/* Sets one setting to value. Returns false, with the reason in err, if the
+ * value is out of range or would put water_on at or above water_off. */
+bool settings_set(settings_t *s, setting_id_t id, int32_t value, char *err, size_t err_len);
