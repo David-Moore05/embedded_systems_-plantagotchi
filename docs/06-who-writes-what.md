@@ -38,9 +38,9 @@ Everything below is in the order to work on it. Update the Status column as you 
 
 | Area | Files | Status |
 | --- | --- | --- |
-| Waterer logic | `components/logic/waterer*` | Not started |
+| Waterer logic | `components/logic/waterer*` | Done |
 | Mood rules | `components/logic/mood*` | Not started |
 | Tick ISR | `components/drivers/tick*` | Not started |
 | `ctrl` task, against stub sensors and pump | `main/tasks/ctrl_task.c` | Not started |
 | `ctrl` task on the real hardware | `main/tasks/ctrl_task.c` | Not started |
-| 3D-printed case: print files and CAD source | `case/` | Not started |
+| 3D-printed case: print files and CAD source | `case/` | In progress |
