@@ -21,13 +21,13 @@ Everything below is in the order to work on it. Update the Status column as you 
 | `mqtt_pub` task | `main/tasks/mqtt_pub_task.c` | Done |
 | Host script | `host/` | Done |
 | `stats` task | `main/tasks/stats_task.c` | Done |
+| Sensors and calibration | `components/drivers/sensors*` | In progress |
 
 ## Holly – the hardware and what the plant shows
 
 | Area | Files | Status |
 | --- | --- | --- |
 | Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | Not started |
-| Sensors and calibration | `components/drivers/sensors*` | Not started |
 | Pump LED | `components/drivers/pump*` | Not started |
 | RGB LED | `components/drivers/rgb_led*` | Not started |
 | LCD driver | `components/drivers/lcd*` | Not started |
