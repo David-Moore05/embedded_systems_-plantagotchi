@@ -29,7 +29,7 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | Not started |
 | Sensors and calibration | `components/drivers/sensors*` | Not started |
 | Pump LED | `components/drivers/pump*` | Not started |
-| RGB LED | `components/drivers/rgb_led*` | Not started |
+| Speaker | `components/drivers/speaker*` | In progress |
 | LCD driver | `components/drivers/lcd*` | Not started |
 | Faces | `components/drivers/faces*` | Not started |
 | `display` task | `main/tasks/display_task.c` | Not started |

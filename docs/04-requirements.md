@@ -2,7 +2,7 @@
 
 CS4447 Embedded Real-Time Systems · Sources: [the course spec](01-CS4447%20Embedded%20Project%20Spec.pdf) (draft) and [03-initial-plan.md](03-initial-plan.md)
 
-The Plantagotchi is a plant pot companion. It reads soil moisture, light and temperature, shows the plant's mood as a face on a 16x2 LCD with an RGB LED, waters the plant automatically (shown by a blue LED), and reports to a host over MQTT.
+The Plantagotchi is a plant pot companion. It reads soil moisture, light and temperature, shows the plant's mood as a face on a 16x2 LCD, plays a sound for each mood it changes to, waters the plant automatically (shown by a blue LED), and reports to a host over MQTT.
 
 "Spec" in the tables refers to the numbered mandatory requirements in the course spec. **Must** means required to pass a spec requirement; **Should** means planned but not mandatory.
 
@@ -13,7 +13,7 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 | C1 | Must run on FreeRTOS with ESP-IDF on the FireBeetle-ESP32. |
 | C2 | Must be written in C. |
 | C3 | Analog sensors must use ADC1 pins, because ADC2 doesn't work while Wi-Fi is on. |
-| C4 | No external part may drive an ESP32 pin above 3.6 V. The LCD's I2C lines need level shifting or 3.3 V pull-ups, and only the LM35's Vout connects to the ESP32. |
+| C4 | No external part may drive an ESP32 pin above 3.6 V. The LCD's RW pin is tied to GND so it never drives its data lines, and only the LM35's Vout connects to the ESP32. |
 | C5 | Must not use GPIO 6–11 (flash) or strapping pins 0, 2, 5, 12, 15 for external parts. |
 
 ## 2. Real-time system (spec 1, 2, 3, 4, 7)
@@ -33,12 +33,13 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 
 | ID | Requirement |
 | --- | --- |
-| IO1 | Must read soil moisture (ADC1, GPIO 36) and light (LDR, GPIO 39) as 0–100 %, using calibrated dry/wet and dark/bright values. |
+| IO1 | Must read soil moisture (capacitive sensor, ADC1, GPIO 36) and light (phototransistor, ADC1, GPIO 39) as 0–100 %, using calibrated dry/wet and dark/bright values. |
 | IO2 | Must read temperature in °C from an LM35 (ADC1, GPIO 34, 5 V supply), using T = Vout (mV) / 10. |
-| IO3 | Must show a mood face (6 custom glyphs) and mood text on LCD row 0, and `M<m> L<l> T<t>C` on row 1, over I2C (SDA 21, SCL 22). |
-| IO4 | Must set the RGB LED to the mood colour: Happy green, Okay amber, Sad red, Dead off. |
+| IO3 | Must show a mood face (6 custom glyphs) and mood text on LCD row 0, and `M<m> L<l> T<t>C` on row 1, over the LCD's 4-bit parallel bus (RS 16, E 17, D4–D7 on 18, 19, 21, 22). |
+| IO4 | Dropped: the RGB LED was removed from the design. |
 | IO5 | Must drive the blue "pump" LED (GPIO 13) from the waterer. |
 | IO6 | All LCD writes must happen in `display`, and only changed fields are redrawn. |
+| IO7 | Should play a short pre-set sound on the speaker (GPIO 23, through a 2N3904) for each mood, played whenever the mood changes to it: one sound each for Happy, Okay, Sad and Dead. `display` plays it, without waiting for it to finish. |
 
 ## 4. Plant behaviour
 
