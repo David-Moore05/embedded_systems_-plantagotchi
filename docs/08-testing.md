@@ -14,8 +14,7 @@ Write a unit test file after every major piece of work, such as a driver, the mo
 
 - **One file per module,** in a `test/` folder inside that module's component, e.g. `firmware/components/logic/test/test_mood.c`.
 - **Use Unity,** the test framework that comes with ESP-IDF.
-- **Plain C modules (logic, protocol, and the drivers' `sensor_math`) run their tests on the computer,** with no board: add a `run.sh` next to the test file, like `firmware/components/protocol/test/run.sh`. Run it from `firmware/` with ESP-IDF activated: `sh components/logic/test/run.sh`, `sh components/protocol/test/run.sh` or `sh components/drivers/test/run.sh`. The logic and drivers ones run every `test_<module>.c` in their folder.
-- **In a driver, keep the maths apart from the hardware calls** (like `sensor_math.c` beside `sensors.c`), so the maths can be unit tested without a board.
+- **Plain C modules (logic, protocol) run their tests on the computer,** with no board: add a `run.sh` next to the test file, like `firmware/components/protocol/test/run.sh`. Run it from `firmware/` with ESP-IDF activated: `sh components/logic/test/run.sh` or `sh components/protocol/test/run.sh`. The logic one runs every `test_<module>.c` in its folder.
 - **Test the behaviour the requirements describe,** including the edges: thresholds, hysteresis, timeouts and bad input.
 - **Every test passes** before the PR is merged.
 

@@ -43,14 +43,12 @@ plantagotchi/
 │       │   ├── protocol.c/.h
 │       │   └── test/            Unit tests, run on the computer with run.sh
 │       ├── drivers/             Thin wrappers over ESP-IDF drivers
-│       │   ├── sensors.c/.h     ADC1: moisture, light, LM35; averaging and calibration values
-│       │   ├── sensor_math.c/.h Plain-C maths: raw ADC to %, mV to °C (unit tested)
+│       │   ├── sensors.c/.h     ADC1: moisture, light, LM35
 │       │   ├── lcd.c/.h         HD44780 over the I2C backpack
 │       │   ├── faces.c/.h       Glyphs for each mood
 │       │   ├── rgb_led.c/.h     LEDC PWM, mood colours
 │       │   ├── pump.c/.h        Blue LED on GPIO 13
-│       │   ├── tick.c/.h        GPTimer 100 ms ISR
-│       │   └── test/            Unit tests for the plain-C parts (sensor_math), run with run.sh
+│       │   └── tick.c/.h        GPTimer 100 ms ISR
 │       └── net/                 From the L16 sample
 │           ├── idf_component.yml  espressif/mqtt (ESP-IDF 6 no longer includes it)
 │           ├── wifi.c, include/wifi.h  Connect and reconnect with backoff
