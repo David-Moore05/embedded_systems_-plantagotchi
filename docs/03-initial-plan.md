@@ -214,7 +214,7 @@ Commands are short text lines, so you can type them straight into the host scrip
 
 | Command | Effect | `msg` in the reply |
 | --- | --- | --- |
-| `period <ms>` | Telemetry period, 500–60000 ms | `period 2000 ms` |
+| `period <ms>` | Telemetry period, 500–60000 ms | `period 2000` |
 | `set <name> <value>` | Change a waterer setting, e.g. `set water_on 30` | `water_on 30` |
 | `status` | Report all current settings | `water_on 30 water_off 45 …` |
 | `load <percent>` | Make `stats` burn CPU, for the overload test | `load 80` |

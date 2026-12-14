@@ -24,6 +24,12 @@
 #define TOPIC_STATS     "stats"
 #define TOPIC_REPLY     "reply"
 
+/* The MQTT Quality of Service */
+#define QOS_TELEMETRY 0 /* At most once */
+#define QOS_EVENT     1 /* At least once */
+#define QOS_STATS     0 /* At most once */
+#define QOS_REPLY     1 /* At least once */
+
 /* The tasks reported in stats, in the order they are listed. */
 typedef enum {
     TASK_CTRL,

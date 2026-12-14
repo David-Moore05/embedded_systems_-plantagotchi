@@ -219,7 +219,7 @@ Every literal number or string with a meaning gets a name, defined in one place:
 | --- | --- | --- |
 | Pins, priorities, cores, stack sizes, periods, queue depths | `main/config.h` | `#define CTRL_PERIOD_MS 100` |
 | Settings (period and waterer), their names, defaults and valid ranges | `logic/settings.c` (one table) | `{ "water_on", 30, 0, 100 }` |
-| MQTT topics, protocol version, firmware version | `protocol/protocol.h` | `#define TOPIC_TELEMETRY "telemetry"` |
+| MQTT topics and their QoS, protocol version, firmware version | `protocol/protocol.h` | `#define TOPIC_TELEMETRY "telemetry"` |
 | JSON keys, command words, the names sent for each enum | `protocol/protocol.c` (format strings and name tables) | `[MOOD_HAPPY] = "happy"` |
 | Reply texts | `main/tasks/cmd_task.c` | `#define MSG_UNKNOWN "unknown command '%s'"` |
 | Fixed numbers only one module uses, such as the mood thresholds | The top of that module's `.c` file | `#define MOOD_HYSTERESIS 3` in `logic/mood.c` |
