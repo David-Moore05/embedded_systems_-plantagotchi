@@ -35,7 +35,7 @@ static const char *TAG = "bringup";
 #define KEY_SPEAKER   '3'
 #define KEY_SENSORS   '4'
 
-#define LCD_TITLE           "Hi Plantagotchi!"  /* "Hello Plantagotchi" is 18 chars: too wide */
+#define LCD_TITLE           "I'm Plantagotchi"  /* exactly 16 chars: one full row */
 #define LCD_COUNTER_FMT     "Count %lu"
 #define LCD_COUNTER_MS      1000
 #define PUMP_HALF_PERIOD_MS 500   /* on 0.5 s, off 0.5 s: 1 Hz */
