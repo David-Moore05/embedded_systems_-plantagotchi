@@ -34,7 +34,7 @@ All three sensors are on ADC1, because ADC2 doesn't work while Wi-Fi is on (C3).
 | GND | GND |
 | AOUT | GPIO 36 |
 
-Wetter soil reads **lower**. Read at 12 dB attenuation (0–3.1 V).
+Wetter soil reads **higher**. Read at 12 dB attenuation (0–3.1 V).
 
 ### Light: PT5I850AC phototransistor
 
@@ -118,8 +118,8 @@ The values are named `#define`s at the top of `firmware/components/drivers/senso
 
 | Value | `sensors.c` name | How to measure | Raw ADC |
 | --- | --- | --- | --- |
-| Moisture, dry | `MOISTURE_ADC_DRY` | Probe in dry air | _TODO_ |
-| Moisture, wet | `MOISTURE_ADC_WET` | Probe in a glass of water, up to the line | _TODO_ |
+| Moisture, dry | `MOISTURE_ADC_DRY` | Probe in dry air | 0 |
+| Moisture, wet | `MOISTURE_ADC_WET` | Probe in a glass of water, up to the line | 2550 |
 | Light, dark | `LIGHT_ADC_DARK` | Phototransistor covered | _TODO_ |
 | Light, bright | `LIGHT_ADC_BRIGHT` | Phone torch held over it | _TODO_ |
 

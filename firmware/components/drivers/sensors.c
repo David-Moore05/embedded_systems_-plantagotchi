@@ -15,9 +15,10 @@
 #include "esp_adc/adc_cali_scheme.h"
 
 /* ---- Calibration (raw ADC counts at 12 dB) ----
- * TODO: measure each with the bring-up app and replace these guesses. */
-#define MOISTURE_ADC_DRY   3000  /* TODO: probe in dry air */
-#define MOISTURE_ADC_WET   1300  /* TODO: probe in a glass of water */
+ * Moisture is measured; light is still TODO. Wetter and brighter both read
+ * higher. */
+#define MOISTURE_ADC_DRY   0     /* measured: probe in dry air */
+#define MOISTURE_ADC_WET   2550  /* measured: probe in a glass of water */
 #define LIGHT_ADC_DARK     100   /* TODO: phototransistor covered */
 #define LIGHT_ADC_BRIGHT   3800  /* TODO: phone torch on it */
 
@@ -104,7 +105,7 @@ esp_err_t sensors_read_raw(sensors_raw_t *out)
 }
 
 /* Maps raw linearly from at_zero (0 %) to at_full (100 %), clamped to 0–100.
- * at_zero may be above at_full, as for moisture, where wetter reads lower. */
+ * Works whichever of at_zero and at_full is larger. */
 static uint8_t to_percent(int raw, int at_zero, int at_full)
 {
     int pct = (raw - at_zero) * PERCENT_MAX / (at_full - at_zero);

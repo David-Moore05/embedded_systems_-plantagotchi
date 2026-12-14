@@ -2,7 +2,7 @@
  * sensors.h – Reads soil moisture, light and temperature on ADC1 (IO1, IO2).
  *
  * The parts, as wired in docs/07-wiring.md:
- *   moisture – DFRobot capacitive Moisture Sensor V2, GPIO 36 (wetter = lower)
+ *   moisture – DFRobot capacitive Moisture Sensor V2, GPIO 36 (wetter = higher)
  *   light    – PT5I850AC phototransistor with a resistor to GND, GPIO 39
  *              (brighter = higher)
  *   temp     – LM35, GPIO 34, read at 0 dB attenuation (T = mV / 10)
