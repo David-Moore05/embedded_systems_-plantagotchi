@@ -73,6 +73,10 @@ int proto_event(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const event_
 int proto_stats(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const stats_t *s);
 int proto_reply(char *buf, size_t len, uint32_t seq, const char *cmd, bool ok, const char *msg);
 
+/* The name a task is reported under in stats ("ctrl", "display", ...). It
+ * must match the name the task is created with, so stats can find it. */
+const char *proto_task_name(task_id_t id);
+
 /* Parses one command line. Returns false if it isn't a known command or its
  * arguments are missing. */
 bool proto_parse_cmd(const char *text, parsed_cmd_t *out);

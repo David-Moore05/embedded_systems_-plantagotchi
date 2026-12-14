@@ -20,7 +20,7 @@ Everything below is in the order to work on it. Update the Status column as you 
 | `cmd` task | `main/tasks/cmd_task.c` | Done |
 | `mqtt_pub` task | `main/tasks/mqtt_pub_task.c` | Done |
 | Host script | `host/` | Done |
-| `stats` task | `main/tasks/stats_task.c` | Not started |
+| `stats` task | `main/tasks/stats_task.c` | Done |
 
 ## Holly – the hardware and what the plant shows
 
