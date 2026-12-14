@@ -34,11 +34,12 @@ typedef struct {
     int32_t      value;
 } setting_msg_t;
 
-/* ctrl_timing_mbox: ctrl → stats (RT7, T1). */
+/* ctrl_timing_mbox: ctrl → stats (RT7, T1, H4). */
 typedef struct {
     uint32_t worst_period_us;
     uint32_t worst_exec_us;
     uint32_t misses;
+    uint32_t dropped;   /* messages ctrl threw away because telemetry_q was full */
 } ctrl_timing_t;
 
 /* display_timing_mbox: display → stats (T2). */

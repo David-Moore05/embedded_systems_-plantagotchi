@@ -129,10 +129,10 @@ All are created in `app_queues.c`. Their message types are in `app_msgs.h`.
 | `telemetry_q` | `out_msg_t` (a `telemetry_t` or `event_t`, tagged by type, with `t_ms`) | 64 | Send with timeout 0; if full, drop the oldest and count it in `dropped` |
 | `cmd_q` | `mqtt_cmd_t` (`char text[64]`, defined in `net/include/mqtt.h`) | 4 | MQTT handler copies the payload in, `cmd` receives |
 | `settings_q` | `setting_msg_t` (`setting_id_t id; int32_t value`) | 4 | `cmd` sends, `ctrl` drains without blocking each cycle |
-| `ctrl_timing_mbox` | `ctrl_timing_t` (worst period, worst exec, misses) | 1 | `xQueueOverwrite` / `xQueuePeek` |
+| `ctrl_timing_mbox` | `ctrl_timing_t` (worst period, worst exec, misses, dropped) | 1 | `xQueueOverwrite` / `xQueuePeek` |
 | `display_timing_mbox` | `display_timing_t` (worst redraw) | 1 | `xQueueOverwrite` / `xQueuePeek` |
 
-The timing mailboxes let `stats` read `ctrl`'s figures without a shared variable, and without `ctrl` ever logging (the observer effect).
+The timing mailboxes let `stats` read `ctrl`'s figures without a shared variable, and without `ctrl` ever logging (the observer effect). `ctrl` also counts `dropped` there, since it is the task that drops the oldest message when `telemetry_q` is full. `stats` gets `backlog` from `uxQueueMessagesWaiting(telemetry_q)`.
 
 ### Event group
 
