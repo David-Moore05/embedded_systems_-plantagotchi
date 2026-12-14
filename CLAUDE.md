@@ -16,6 +16,8 @@ All project docs are in `docs/`, numbered in reading order. Read the ones your t
 | `docs/06-who-writes-what.md` | Who owns which code, in the order to work on it |
 | `docs/07-wiring.md` | The real circuit: pins, breadboard layout, calibration values |
 | `docs/08-testing.md` | How work is checked, including the agent-check prompt |
+| `docs/09-design.md` | A plain-English tour of the design: tasks, queues, peripherals, and what happens when a sensor, serial link or Wi-Fi fails |
+| `docs/10-next-steps.md` | What we would do with another week: a real pump, a secure MQTT link, settings kept across restarts |
 
 ## Which doc wins when they disagree
 
@@ -28,6 +30,8 @@ Follow the higher doc in this list:
 5. **Testing** (`08`).
 6. **Plan** (`03`): background and reasons. Where it disagrees with any doc above, the plan is out of date. Its Host protocol section is the protocol reference for any detail the requirements don't cover.
 7. **Spec explained** (`02`): a plain-English guide, never a source of requirements.
+8. **Design overview** (`09`): a plain-English summary of `04` and `05`, never a source of requirements.
+9. **Next steps** (`10`): ideas for future work, not part of what we build now.
 
 When you find a conflict, follow the higher doc and tell the user which docs disagree. Don't silently edit the docs to make them match.
 
