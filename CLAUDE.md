@@ -18,6 +18,7 @@ All project docs are in `docs/`, numbered in reading order. Read the ones your t
 | `docs/08-testing.md` | How work is checked, including the agent-check prompt |
 | `docs/09-design.md` | A plain-English tour of the design: tasks, queues, peripherals, and what happens when a sensor, serial link or Wi-Fi fails |
 | `docs/10-next-steps.md` | What we would do with another week: a real pump, a secure MQTT link, settings kept across restarts |
+| `docs/11-calibration.md` | How to wire the soil moisture, light and temperature sensors, and measure their calibration values |
 
 ## Which doc wins when they disagree
 
@@ -32,6 +33,7 @@ Follow the higher doc in this list:
 7. **Spec explained** (`02`): a plain-English guide, never a source of requirements.
 8. **Design overview** (`09`): a plain-English summary of `04` and `05`, never a source of requirements.
 9. **Next steps** (`10`): ideas for future work, not part of what we build now.
+10. **Calibration** (`11`): how to wire and measure the sensors. The measured values themselves belong in `07` and `sensors.c`.
 
 When you find a conflict, follow the higher doc and tell the user which docs disagree. Don't silently edit the docs to make them match.
 
