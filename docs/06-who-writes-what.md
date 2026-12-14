@@ -26,11 +26,13 @@ Everything below is in the order to work on it. Update the Status column as you 
 
 | Area | Files | Status |
 | --- | --- | --- |
-| Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | Not started |
-| Sensors and calibration | `components/drivers/sensors*` | Not started |
-| Pump LED | `components/drivers/pump*` | Not started |
-| RGB LED | `components/drivers/rgb_led*` | Not started |
-| LCD driver | `components/drivers/lcd*` | Not started |
+| Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | In progress: pins done; breadboard rows and calibration values to add |
+| Sensors and calibration | `components/drivers/sensors*` | In progress: driver written; calibration values are TODO |
+| Pump LED | `components/drivers/pump*` | In progress: written, to test on the board |
+| RGB LED | `components/drivers/rgb_led*` | Dropped: the RGB LED was removed from the hardware (IO4) |
+| LCD driver | `components/drivers/lcd*` | In progress: written (4-bit parallel), to test on the board |
+| Speaker | `components/drivers/speaker*` | In progress: written, to test on the board |
+| Hardware bring-up test app | `firmware/test/bringup/` | In progress: builds, to run on the board |
 | Faces | `components/drivers/faces*` | Not started |
 | `display` task | `main/tasks/display_task.c` | Not started |
 

@@ -9,8 +9,24 @@
 #pragma once
 
 /* ---- Pins ----
- * Not set yet: they are added when the wiring is done, and must match
- * docs/07-wiring.md. */
+ * Must match docs/07-wiring.md. If you move a wire, change both. */
+
+/* Sensors: ADC1 only (C3) */
+#define MOISTURE_GPIO   36   /* DFRobot Moisture Sensor V2 */
+#define LIGHT_GPIO      39   /* PT5I850AC phototransistor */
+#define TEMP_GPIO       34   /* LM35 Vout */
+
+/* LCD: HD44780, 4-bit parallel, RW tied to GND */
+#define LCD_RS_GPIO     16
+#define LCD_E_GPIO      17
+#define LCD_D4_GPIO     18
+#define LCD_D5_GPIO     19
+#define LCD_D6_GPIO     21
+#define LCD_D7_GPIO     22
+
+/* Outputs */
+#define PUMP_LED_GPIO   13   /* blue LED, active high */
+#define SPEAKER_GPIO    23   /* 1 kΩ to the 2N3904 base */
 
 /* ---- Task priorities (rate-monotonic: the shortest period gets the highest) ---- */
 #define CTRL_TASK_PRIO      6
