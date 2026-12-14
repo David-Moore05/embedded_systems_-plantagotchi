@@ -152,7 +152,7 @@ Pull the moisture sensor out of the soil (it reads dry) and the blue LED comes o
 
 ## Host protocol
 
-Spec requirement 6 asks for "a simple protocol your team designs", so the protocol is ours. The L16 sample only supplies the Wi-Fi and MQTT client code. We define the topics, the message formats and the commands below. Every message from the device is one JSON object, and every message carries `v` (protocol version) and `seq` (a counter per topic), so the host can spot gaps after a disconnect.
+Spec requirement 6 asks for "a simple protocol your team designs", so the protocol is ours. The L16 sample only supplies the Wi-Fi and MQTT client code. We define the topics, the message formats and the commands below. Every message from the device is one JSON object, and every message carries `v` (protocol version) and `seq` (a counter per topic, counted as each message is published). A gap in `seq` means a message was lost between the device and the host. Messages lost on the device, because the offline backlog was full, don't leave a gap; they are counted in `dropped` in `stats` instead.
 
 The broker is the public `test.mosquitto.org`, set by `BROKER_URI` in menuconfig. Anyone can read and publish to its topics, which is acceptable for this project.
 
