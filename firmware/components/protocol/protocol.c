@@ -162,6 +162,11 @@ int proto_stats(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const stats_
     return finish(&w);
 }
 
+const char *proto_task_name(task_id_t id)
+{
+    return NAME(TASK_NAMES, id);
+}
+
 int proto_reply(char *buf, size_t len, uint32_t seq, const char *cmd, bool ok, const char *msg)
 {
     writer_t w = { buf, len, 0, false };

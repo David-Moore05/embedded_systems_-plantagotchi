@@ -163,6 +163,7 @@ int  proto_telemetry(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const t
 int  proto_event(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const event_t *e);
 int  proto_stats(char *buf, size_t len, uint32_t seq, uint32_t t_ms, const stats_t *s);
 int  proto_reply(char *buf, size_t len, uint32_t seq, const char *cmd, bool ok, const char *msg);
+const char *proto_task_name(task_id_t id); /* the name stats reports a task under; must match the name it is created with */
 bool proto_parse_cmd(const char *text, parsed_cmd_t *out);
 
 /* drivers */

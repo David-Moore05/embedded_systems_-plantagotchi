@@ -18,6 +18,16 @@ static char buf[BUF_LEN];
 void setUp(void) { memset(buf, 0, sizeof buf); }
 void tearDown(void) {}
 
+/* ---- Task names ---- */
+
+static void test_task_names(void)
+{
+    TEST_ASSERT_EQUAL_STRING("ctrl", proto_task_name(TASK_CTRL));
+    TEST_ASSERT_EQUAL_STRING("mqtt_pub", proto_task_name(TASK_MQTT_PUB));
+    TEST_ASSERT_EQUAL_STRING("stats", proto_task_name(TASK_STATS));
+    TEST_ASSERT_EQUAL_STRING("?", proto_task_name(TASK_COUNT));
+}
+
 /* ---- Messages ---- */
 
 static void test_telemetry_matches_the_plan(void)
@@ -180,6 +190,7 @@ int main(void)
     RUN_TEST(test_reply_matches_the_plan);
     RUN_TEST(test_reply_escapes_host_text);
     RUN_TEST(test_too_small_buffer_returns_minus_one);
+    RUN_TEST(test_task_names);
     RUN_TEST(test_parse_status);
     RUN_TEST(test_parse_period_and_load);
     RUN_TEST(test_parse_set);
