@@ -32,7 +32,6 @@ typedef enum {
     REASON_HOT,
     REASON_COLD,
     REASON_DARK,
-    REASON_BRIGHT,
 } reason_t;
 
 /* The waterer's state (W1, W2). */
