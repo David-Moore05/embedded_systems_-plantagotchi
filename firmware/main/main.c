@@ -30,7 +30,7 @@ void app_main(void)
     /* 2. Queues, mailboxes and the event group */
     app_queues_init();
 
-    /* 3. Drivers: sensors, LCD, RGB LED, pump off (TODO: needs the pins) */
+    /* 3. Drivers: sensors, LCD, speaker, pump off (TODO: needs the pins) */
 
     /* 4. Tasks, pinned to their cores. ctrl's handle goes to the tick timer
      * in step 6. */
