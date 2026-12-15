@@ -17,9 +17,9 @@
 #include "esp_timer.h"
 #include "esp_log.h"
 #include "config.h"
-#include "faces.h"
 #include "lcd.h"
 #include "pump.h"
+#include "screen.h"
 #include "sensors.h"
 #include "speaker.h"
 
@@ -45,7 +45,6 @@ static const char *TAG = "bringup";
 #define SENSORS_PERIOD_MS   500
 #define NOTE_GAP_MS         50    /* silence between notes, so they sound separate */
 #define FACE_PERIOD_MS      2000  /* how long each face stays up */
-#define FACE_TEXT_COL       4     /* text starts right of the face, as in display_task */
 
 /* One note of the speaker test. A freq_hz of 0 is a rest. */
 typedef struct {
@@ -61,19 +60,12 @@ static const note_t SPEAKER_TUNE[] = {
 };
 #define SPEAKER_TUNE_LEN  (sizeof(SPEAKER_TUNE) / sizeof(SPEAKER_TUNE[0]))
 
-/* One screen of the faces test: a mood with made-up text and readings, laid
- * out the way display_task draws them. */
-typedef struct {
-    mood_t mood;
-    const char *mood_text;
-    const char *readings_text;
-} face_demo_t;
-
-static const face_demo_t FACE_DEMOS[] = {
-    { MOOD_HAPPY, "HAPPY",        "M52 L70 T21C" },
-    { MOOD_OKAY,  "OKAY",         "M33 L45 T19C" },
-    { MOOD_SAD,   "SAD: THIRSTY", "M18 L60 T22C" },
-    { MOOD_DEAD,  "DEAD",         "M04 L12 T35C" },
+/* The faces test: each mood with made-up readings that fit it. */
+static const plant_state_t FACE_DEMOS[] = {
+    { .reading = { 52, 70, 21.0f }, .mood = MOOD_HAPPY, .reason = REASON_NONE },
+    { .reading = { 33, 45, 19.0f }, .mood = MOOD_OKAY,  .reason = REASON_NONE },
+    { .reading = { 18, 60, 22.0f }, .mood = MOOD_SAD,   .reason = REASON_THIRSTY },
+    { .reading = {  4, 12, 35.0f }, .mood = MOOD_DEAD,  .reason = REASON_NONE },
 };
 #define FACE_DEMOS_LEN  (sizeof(FACE_DEMOS) / sizeof(FACE_DEMOS[0]))
 
@@ -101,7 +93,7 @@ static void print_menu(void)
            "  %c  Pump LED: blink at 1 Hz\n"
            "  %c  Speaker: 440 Hz beep, then a C major scale\n"
            "  %c  Sensors: raw, mV and value every %d ms\n"
-           "  %c  Faces: each mood's face, %d s each, round and round\n"
+           "  %c  Faces: each mood's face with made-up readings, %d s each\n"
            "  %c  Everything off\n"
            "Any other key shows this menu again.\n\n",
            KEY_LCD, LCD_TITLE, KEY_PUMP, KEY_SPEAKER, KEY_SENSORS, SENSORS_PERIOD_MS,
@@ -190,6 +182,7 @@ static void handle_key(int key)
             s_lcd_on = false;  /* both tests use the whole screen */
             s_face = 0;
             lcd_clear();
+            screen_reset();
         }
         break;
     case '\r':
@@ -258,16 +251,7 @@ static void step_sensors(int64_t now)
 
 static void step_faces(int64_t now)
 {
-    const face_demo_t *demo = &FACE_DEMOS[s_face];
-    char line[LCD_COLS + 1];
-
-    faces_draw(demo->mood);
-    snprintf(line, sizeof(line), "%-*s", LCD_COLS - FACE_TEXT_COL, demo->mood_text);
-    lcd_write_at(0, FACE_TEXT_COL, line);
-    snprintf(line, sizeof(line), "%-*s", LCD_COLS - FACE_TEXT_COL, demo->readings_text);
-    lcd_write_at(1, FACE_TEXT_COL, line);
-    printf("Face: %s\n", demo->mood_text);
-
+    screen_draw(&FACE_DEMOS[s_face]);
     s_face = (s_face + 1) % FACE_DEMOS_LEN;
     s_faces_next_ms = now + FACE_PERIOD_MS;
 }
