@@ -1,6 +1,8 @@
 # Plantagotchi – Wiring
 
-Owner: Holly · Status: **pins done; breadboard rows to be added**
+Interactive board map: https://claude.ai/artifact/BWTRNW1ZsuZGfnE6dtBnFB
+
+Owner: Holly · Status: **wired as built.** The speaker is a possible add-on and isn't on the board.
 
 Exactly how every part is wired, so anyone on the team can rebuild the circuit or check a connection from this page alone. The GPIO numbers match `firmware/main/config.h`. If you move a wire, update both this page and `config.h`.
 
@@ -110,7 +112,102 @@ To check (Holly): the speaker's impedance. An 8 Ω speaker straight across 5 V w
 
 ## Breadboard layout
 
-_TODO (Holly): breadboard rows from the wiring lab._
+One 30-row breadboard. Row 1 = bunny ears end, row 30 = butt.
+Strips left to right: + − | a–e | f–j | + −. Left strips = 3.3 V / GND, right strips = 5 V / GND.
+Holes a–e in a row are joined, f–j in a row are joined, and every hole along a strip is joined.
+
+### Power
+
+| What | Colour | From | To |
+|---|---|---|---|
+| Lead | red | FireBeetle VCC | right + strip, row 26 |
+| Lead | black | FireBeetle GND | right − strip, row 26 |
+| Lead | red | FireBeetle 3V3 | j25 |
+| Flat wire | grey | e25 | f25 |
+| Flat wire | grey | a25 | left + strip, row 24 |
+| Flat wire | grey | left − strip, row 21 | a21 |
+| Flat wire | grey | e21 | f21 |
+| Flat wire | grey | j21 | right − strip, row 21 |
+
+### Soil
+
+| What | Colour | From | To |
+|---|---|---|---|
+| Lead | red | Soil red | left + strip, row 29 |
+| Lead | black | Soil black | left − strip, row 29 |
+| Lead | green | Soil green | a29 |
+| Lead | green | FireBeetle IO36 | b29 |
+
+### Light
+
+| What | Colour | From | To |
+|---|---|---|---|
+| Lead | white | Light short leg | left + strip, row 2 |
+| Lead | white | Light long leg | a1 |
+| Lead | white | FireBeetle IO39 | d1 |
+| 10 kΩ resistor | — | e1 | e4 |
+| Flat wire | grey | a4 | left − strip, row 4 |
+
+### Temperature
+
+| What | Colour | From | To |
+|---|---|---|---|
+| Lead | red | LM35 left leg | right + strip, row 2 |
+| Lead | white | LM35 middle leg | j1 |
+| Lead | black | LM35 right leg | right − strip, row 2 |
+| Lead | white | FireBeetle IO34 | f1 |
+
+### Screen
+
+| What | Colour | From | To |
+|---|---|---|---|
+| Lead | white | Screen pin 1 | right − strip, row 6 |
+| Lead | red | Screen pin 2 | right + strip, row 6 |
+| Lead | white | Screen pin 3 | right − strip, row 8 |
+| Lead | white | Screen pin 5 | right − strip, row 9 |
+| Lead | green | Screen pin 4 | i6 |
+| Lead | blue | FireBeetle IO16 | f6 |
+| Lead | green | Screen pin 6 | i7 |
+| Lead | blue | FireBeetle IO17 | f7 |
+| Lead | green | Screen pin 11 | i8 |
+| Lead | blue | FireBeetle IO18 | f8 |
+| Lead | green | Screen pin 12 | i9 |
+| Lead | blue | FireBeetle IO19 | f9 |
+| Lead | green | Screen pin 13 | i10 |
+| Lead | blue | FireBeetle IO21 | f10 |
+| Lead | green | Screen pin 14 | i11 |
+| Lead | blue | FireBeetle IO22 | f11 |
+| Lead | red | Screen pin 15 | j14 |
+| Lead | white | Screen pin 16 | right − strip, row 14 |
+| 220 Ω resistor | — | g14 | g17 |
+| Flat wire | grey | j17 | right + strip, row 17 |
+
+### Blue LED
+
+| What | Colour | From | To |
+|---|---|---|---|
+| Lead | blue | FireBeetle IO13 | h27 |
+| 220 Ω resistor | — | g27 | g30 |
+| Lead | blue | LED long leg | j30 |
+| Lead | blue | LED short leg | right − strip, row 30 |
+
+### FireBeetle pins
+
+| Pin | Goes to |
+|---|---|
+| VCC | Power, right + strip, row 26 |
+| GND | Power, right − strip, row 26 |
+| 3V3 | Power, j25 |
+| IO36 | Soil, b29 |
+| IO39 | Light, d1 |
+| IO34 | Temperature, f1 |
+| IO16 | Screen, f6 |
+| IO17 | Screen, f7 |
+| IO18 | Screen, f8 |
+| IO19 | Screen, f9 |
+| IO21 | Screen, f10 |
+| IO22 | Screen, f11 |
+| IO13 | Blue LED, h27 |
 
 ## Calibration
 
