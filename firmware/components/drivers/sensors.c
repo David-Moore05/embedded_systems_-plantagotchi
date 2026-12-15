@@ -15,12 +15,11 @@
 #include "esp_adc/adc_cali_scheme.h"
 
 /* ---- Calibration (raw ADC counts at 12 dB) ----
- * Moisture is measured; light is still TODO. Wetter and brighter both read
- * higher. */
+ * Checked on the board. Wetter and brighter both read higher. */
 #define MOISTURE_ADC_DRY   0     /* measured: probe in dry air */
 #define MOISTURE_ADC_WET   2550  /* measured: probe in a glass of water */
-#define LIGHT_ADC_DARK     100   /* TODO: phototransistor covered */
-#define LIGHT_ADC_BRIGHT   3800  /* TODO: phone torch on it */
+#define LIGHT_ADC_DARK     100   /* checked: cupped in the dark reads 0 % */
+#define LIGHT_ADC_BRIGHT   3800  /* checked: bright light reads 100 % */
 
 #define LM35_MV_PER_C      10.0f /* LM35 datasheet: 10 mV per °C */
 
