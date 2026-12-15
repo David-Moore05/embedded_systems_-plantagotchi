@@ -31,10 +31,10 @@
 #define SOGGY_ABOVE           80   /* moisture */
 #define HOT_ABOVE             30   /* temperature */
 #define COLD_BELOW            12   /* temperature */
-#define DARK_BELOW            15   /* light */
-#define BRIGHT_ABOVE          90   /* light */
+#define DARK_BELOW            15   /* light; no upper limit for light */
 
-/* Happy bands; outside them (but not Sad) the plant is Okay */
+/* Happy bands; outside them (but not Sad) the plant is Okay. Light has
+ * no upper edge: any light from HAPPY_LIGHT_LOW up is Happy. */
 #define HAPPY_MOISTURE_LOW    40
 #define HAPPY_MOISTURE_HIGH   70
 #define HAPPY_LIGHT_LOW       30
@@ -91,9 +91,6 @@ static reason_t sad_reason(const reading_t *r, reason_t current)
     }
     if (below(r->light_pct, DARK_BELOW, current == REASON_DARK)) {
         return REASON_DARK;
-    }
-    if (above(r->light_pct, BRIGHT_ABOVE, current == REASON_BRIGHT)) {
-        return REASON_BRIGHT;
     }
     return REASON_NONE;
 }

@@ -65,7 +65,6 @@ static void test_each_sad_reason(void)
     assert_sad(REASON_HOT,     feed(GOOD_M, GOOD_L, 30.5f));
     assert_sad(REASON_COLD,    feed(GOOD_M, GOOD_L, 11.5f));
     assert_sad(REASON_DARK,    feed(GOOD_M, 14, GOOD_T));
-    assert_sad(REASON_BRIGHT,  feed(GOOD_M, 91, GOOD_T));
 }
 
 static void test_dead(void)
@@ -75,6 +74,12 @@ static void test_dead(void)
     TEST_ASSERT_EQUAL(MOOD_DEAD, feed(GOOD_M, GOOD_L, 4.5f));
     setUp();
     TEST_ASSERT_EQUAL(MOOD_DEAD, feed(GOOD_M, GOOD_L, 35.0f));
+    TEST_ASSERT_EQUAL(REASON_NONE, reason);
+}
+
+static void test_light_has_no_upper_limit(void)
+{
+    TEST_ASSERT_EQUAL(MOOD_HAPPY, feed(GOOD_M, 100, GOOD_T));
     TEST_ASSERT_EQUAL(REASON_NONE, reason);
 }
 
@@ -100,7 +105,7 @@ static void test_okay_just_outside_each_happy_band(void)
 
 static void test_dead_beats_sad(void)
 {
-    TEST_ASSERT_EQUAL(MOOD_DEAD, feed(5, 95, GOOD_T));
+    TEST_ASSERT_EQUAL(MOOD_DEAD, feed(5, 10, GOOD_T));
     TEST_ASSERT_EQUAL(REASON_NONE, reason);
 }
 
@@ -111,13 +116,13 @@ static void test_sad_beats_okay(void)
 
 static void test_most_urgent_sad_reason_wins(void)
 {
-    assert_sad(REASON_THIRSTY, feed(20, 95, 31.0f));   /* thirsty, hot and bright */
+    assert_sad(REASON_THIRSTY, feed(20, 10, 31.0f));   /* thirsty, hot and dark */
     setUp();
     assert_sad(REASON_SOGGY, feed(85, 10, 31.0f));     /* soggy, hot and dark */
     setUp();
     assert_sad(REASON_HOT, feed(GOOD_M, 10, 31.0f));   /* hot and dark */
     setUp();
-    assert_sad(REASON_COLD, feed(GOOD_M, 95, 11.0f));  /* cold and bright */
+    assert_sad(REASON_COLD, feed(GOOD_M, 10, 11.0f));  /* cold and dark */
 }
 
 static void test_a_more_urgent_reason_takes_over_at_once(void)
@@ -188,6 +193,7 @@ int main(void)
     RUN_TEST(test_happy_at_the_edges_of_its_bands);
     RUN_TEST(test_each_sad_reason);
     RUN_TEST(test_dead);
+    RUN_TEST(test_light_has_no_upper_limit);
     RUN_TEST(test_just_below_35_degrees_is_hot_not_dead);
     RUN_TEST(test_okay_just_outside_each_happy_band);
     RUN_TEST(test_dead_beats_sad);
