@@ -19,7 +19,7 @@
 #define MOISTURE_ADC_DRY   0     /* measured: probe in dry air */
 #define MOISTURE_ADC_WET   2550  /* measured: probe in a glass of water */
 #define LIGHT_ADC_DARK     100   /* checked: cupped in the dark reads 0 % */
-#define LIGHT_ADC_BRIGHT   3800  /* checked: bright light reads 100 % */
+#define LIGHT_ADC_BRIGHT   4095  /* measured with 10 kΩ: torch saturates at 4095, bright room reads ~3500–3700 */
 
 #define LM35_MV_PER_C      10.0f /* LM35 datasheet: 10 mV per °C */
 
