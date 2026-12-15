@@ -4,14 +4,14 @@ CS4447 Embedded Real-Time Systems · Dec 8, 2026 · @Emer O’Connor
 
 ## Overview
 
-The Plantagotchi is a plant pot companion that reads soil moisture, light and temperature, and shows how the plant feels as a face on a 16x2 character LCD, with the three readings underneath. An RGB LED module matches the mood, and a 3D-printed case holds it all. Readings go to a host over MQTT, and the host can send commands back.
+The Plantagotchi is a plant pot companion that reads soil moisture, light and temperature, and shows how the plant feels as a face on a 16x2 character LCD, with the three readings underneath. A speaker plays a short sound for each mood it changes to, and a 3D-printed case holds it all. Readings go to a host over MQTT, and the host can send commands back.
 
-| Mood | Face and text | RGB LED |
+| Mood | Face and text | Sound when it starts |
 | --- | --- | --- |
-| Happy | Smiling face, `HAPPY` | Green |
-| Okay | Neutral face, `OKAY` | Amber |
-| Sad | Sad face, `SAD: <reason>` (e.g. THIRSTY) | Red |
-| Dead | Crossed-out eyes, `DEAD` | Off |
+| Happy | Smiling face, `HAPPY` | Happy sound |
+| Okay | Neutral face, `OKAY` | Okay sound |
+| Sad | Sad face, `SAD: <reason>` (e.g. THIRSTY) | Sad sound |
+| Dead | Crossed-out eyes, `DEAD` | Dead sound |
 
 The bottom line always shows `M<moisture %> L<light %> T<temp>C`, e.g. `M52 L70 T21C`.
 
@@ -32,7 +32,7 @@ Every mandatory requirement has a planned answer; requirement 4 depends on the a
 | 2 | ISR deferring to a task | Timer ISR wakes the control task every 100 ms with a `FromISR` notification |
 | 3 | Queues, incl. bi-directional | Telemetry queue (control to MQTT) and command queue (MQTT to command task), with replies on the reply topic |
 | 4 | Real-time control | Auto-waterer: bang-bang control with hysteresis and a safety timeout, every 100 ms, in the highest-priority task |
-| 5 | Sensor or actuator | Soil moisture and light on the ADC, an LM35 temperature sensor, an I2C LCD, an RGB LED module and the blue waterer LED |
+| 5 | Sensor or actuator | Soil moisture and light on the ADC, an LM35 temperature sensor, a 16x2 LCD, a speaker and the blue waterer LED |
 | 6 | External interface | MQTT to the public broker `test.mosquitto.org`: telemetry out, commands in, Grafana dashboard plus a small host script |
 | 7 | Timing evidence | Task timing logged in code (period, execution time, worst case), deadline-miss counters, and an overload test showing control is unaffected |
 
@@ -44,11 +44,11 @@ All analog sensors go on ADC1 pins, because ADC2 stops working while Wi-Fi is on
 
 | Part | Purpose | Interface | Pin (GPIO) | Notes |
 | --- | --- | --- | --- | --- |
-| Soil moisture sensor | Moisture % | ADC1 | 36 | Calibrate dry (air) and wet (water) to 0–100% |
-| Light sensor (LDR + 10 kΩ divider) | Light % | ADC1 | 39 | Calibrate dark and bright readings |
+| DFRobot capacitive moisture sensor V2 | Moisture % | ADC1 | 36 | Powered from 3.3 V. Wetter reads lower. Calibrate dry (air) and wet (water) to 0–100% |
+| PT5I850AC phototransistor + resistor to GND | Light % | ADC1 | 39 | Brighter reads higher. Calibrate dark and bright readings |
 | LM35 temperature sensor (3 pins: +Vs, Vout, GND) | °C | ADC1 | 34 | Needs a 4–30 V supply, so power it from 5 V, not 3.3 V. Vout is 10 mV per °C (0.2 V at 20 °C), safe for the ADC. Use 0 dB attenuation; readings below about 10 °C are unreliable on the ESP32's ADC |
-| 16x2 LCD + I2C backpack | Face and readings | I2C | SDA 21, SCL 22 | Usually a 5 V part: see the level-shifting note below |
-| Digital RGB LED module V1.0 | Mood colour | LEDC PWM ×3 | R 25, G 26, B 27 | Amber = red plus a little green. Check whether it has resistors on board (most modules do) |
+| 16x2 LCD (HD44780, no backpack) | Face and readings | 4-bit parallel, GPIO | RS 16, E 17, D4–D7 18, 19, 21, 22 | RW tied to GND: see the LCD note below |
+| Speaker + 2N3904 transistor | A sound for each mood it changes to | LEDC PWM | 23 (through 1 kΩ to the base) | The speaker runs from 5 V; the transistor switches it |
 | Blue LED | Waterer "pump on" | GPIO | 13 | Stands in for a pump or valve |
 | 3D-printed case | Holds the board, LCD and LEDs | – | – | Designed and printed by David; leave openings for the LCD and sensor leads |
 
@@ -60,7 +60,7 @@ Avoid GPIO 6–11 (wired to the flash) and the strapping pins 0, 2, 5, 12 and 15
 
 With only 0.3 V of headroom, the current and brightness vary a lot between parts. This is the blue-LED problem from Lecture 11; if it's too dim, drive it from 5 V through a transistor.
 
-**LCD level shifting.** Most I2C LCD backpacks run at 5 V and pull SDA and SCL up to 5 V, which is above the ESP32's 3.6 V maximum. Either use a 3.3 V-compatible module, remove the backpack's pull-ups and rely on 3.3 V ones, or put a level shifter on SDA and SCL. The contrast may also be faint at 3.3 V; adjust the backpack's potentiometer.
+**LCD and 5 V.** The LCD may run from 5 V, which is above the ESP32's 3.6 V maximum. Its RW pin is tied to GND, so the LCD only ever reads the data lines and never drives 5 V onto an ESP32 pin. The ESP32's 3.3 V outputs are high enough for a 5 V HD44780. The full wiring is in [07-wiring.md](07-wiring.md).
 
 ## Software architecture
 
@@ -71,7 +71,7 @@ Five application tasks with rate-monotonic priorities (shorter period, higher pr
 | Task | Priority | Core | Trigger | Job | Stack (start, then measure) |
 | --- | --- | --- | --- | --- | --- |
 | `ctrl` | 6 | 1 | Every 100 ms (timer ISR) | Read sensors, run the waterer, work out the mood, send telemetry every 1 s | 4096 B |
-| `display` | 4 | 1 | Mood change, at most every 250 ms | Redraw the face and readings on the LCD, and set the RGB LED colour | 4096 B |
+| `display` | 4 | 1 | Mood change, at most every 250 ms | Redraw the face and readings on the LCD, and play the new mood's sound | 4096 B |
 | `cmd` | 3 | 0 | Command arrives | Parse commands, pass settings to `ctrl`, reply on the reply topic | 3072 B |
 | `mqtt_pub` | 2 | 0 | Telemetry in its queue | Publish JSON readings; hold a backlog while offline | 4096 B |
 | `stats` | 1 | 0 | Every 10 s | Print `vTaskGetRunTimeStats()`, stack high-water marks and deadline-miss counts | 3072 B |
@@ -121,7 +121,7 @@ When several Sad reasons apply, show the most urgent: THIRSTY, then SOGGY, HOT, 
 
 - **Mood text fits 12 characters.** That is why the Sad reasons are one short word: `SAD: THIRSTY` is exactly 12.
 - **Only 8 custom characters at a time.** The LCD controller (HD44780) stores 8 custom glyphs, and each face uses 6 (3 columns × 2 rows). Load the current mood's glyphs when the mood changes, then draw.
-- **I2C writes are slow.** Each character takes several I2C bytes through the backpack, so a full redraw can take tens of milliseconds. Rewrite only the fields that changed, and keep all LCD work in `display`, never in `ctrl`. Measure one redraw and put the number in the timing evidence.
+- **LCD writes are slow.** With RW tied to GND, the driver can't read the LCD's busy flag, so it waits a fixed time after each command, and a full redraw can take tens of milliseconds. Rewrite only the fields that changed, and keep all LCD work in `display`, never in `ctrl`. Measure one redraw and put the number in the timing evidence.
 
 ## Real-time control: the auto-waterer
 
@@ -255,7 +255,7 @@ Holly wires the hardware, Emer sets up the codebase and writes most of the code,
 | --- | --- | --- |
 | Holly | Wiring and testing every part | Sensor reading and calibration; the Python host script |
 | Emer | Codebase setup; hands out code to the others | Task skeleton, queues, `ctrl` and the waterer, MQTT |
-| David | Designing and 3D-printing the case | LCD faces and the RGB LED |
+| David | Designing and 3D-printing the case | LCD faces |
 
 The code split is a starting point for Emer to adjust. Integrating on 14 Dec leaves a day to fix what breaks before slides and rehearsal.
 
@@ -275,15 +275,15 @@ One submission per team, with a GitHub link the lecturer can access; the submiss
 
 ## Risks and open questions
 
-All the parts are in hand, so the main risks are electrical (the LCD's 5 V backpack and the LM35's 5 V supply) and the network on the day.
+All the parts are in hand, so the main risks are electrical (a 5 V LCD and the LM35's 5 V supply) and the network on the day.
 
 | Risk | Impact | Plan |
 | --- | --- | --- |
-| LCD is a 5 V part | Could damage the I2C pins | Check the module first; level shifter or 3.3 V pull-ups |
+| LCD is a 5 V part | Could put 5 V on an ESP32 pin | RW tied to GND, so the LCD never drives its data lines |
 | LM35 powered from 3.3 V by mistake | Wrong or no temperature readings | Wire +Vs to the 5 V pin; only Vout goes to the ESP32 |
 | Blue LED dim at 3.3 V | Waterer hard to see in the demo | 33 Ω resistor, or drive it through a transistor from 5 V |
 | Broker or Wi-Fi down on the day | Host interface fails in the interview | Rehearse on a phone hotspot; control keeps working regardless, which is itself worth showing |
 
 **Open questions**
 
-- [ ] Is the LCD backpack pulling SDA and SCL up to 5 V? Check: power the LCD from 5 V with SDA and SCL *not* connected to the ESP32, and measure SDA to GND with a multimeter. About 5 V means a level shifter is needed.
+- [x] ~~Is the LCD backpack pulling SDA and SCL up to 5 V?~~ No longer applies: the LCD has no backpack and is driven over its parallel bus.

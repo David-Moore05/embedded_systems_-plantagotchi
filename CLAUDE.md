@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Plantagotchi: a plant pot companion on a FireBeetle-ESP32 (FreeRTOS, ESP-IDF 6.1, C). It reads soil moisture, light and temperature, shows the plant's mood on a 16x2 LCD and an RGB LED, runs an auto-waterer (a blue LED stands in for the pump), and talks to a host over MQTT. CS4447 team project: Emer, Holly and David.
+Plantagotchi: a plant pot companion on a FireBeetle-ESP32 (FreeRTOS, ESP-IDF 6.1, C). It reads soil moisture, light and temperature, shows the plant's mood on a 16x2 LCD, plays a sound for each mood it changes to, runs an auto-waterer (a blue LED stands in for the pump), and talks to a host over MQTT. CS4447 team project: Emer, Holly and David.
 
 ## Docs
 
@@ -17,7 +17,7 @@ All project docs are in `docs/`, numbered in reading order. Read the ones your t
 | `docs/07-wiring.md` | The real circuit: pins, breadboard layout, calibration values |
 | `docs/08-testing.md` | How work is checked, including the agent-check prompt |
 | `docs/09-design.md` | A plain-English tour of the design: tasks, queues, peripherals, and what happens when a sensor, serial link or Wi-Fi fails |
-| `docs/10-next-steps.md` | What we would do with another week: a real pump, a secure MQTT link, settings kept across restarts |
+| `docs/10-next-steps.md` | What we would do with another week: a printed circuit board, and a real water pump |
 
 ## Which doc wins when they disagree
 
@@ -37,7 +37,7 @@ When you find a conflict, follow the higher doc and tell the user which docs dis
 
 ## Build and run
 
-The firmware is in `firmware/` and the host script in `host/` (see `05-architecture.md`). It targets **ESP-IDF 6.1**, so use its current driver APIs: the I2C master driver, ADC oneshot and GPTimer. The Wi-Fi and MQTT code in `firmware/components/net/` comes from the course's L16 sample.
+The firmware is in `firmware/` and the host script in `host/` (see `05-architecture.md`). It targets **ESP-IDF 6.1**, so use its current driver APIs: ADC oneshot, LEDC and GPTimer. The Wi-Fi and MQTT code in `firmware/components/net/` comes from the course's L16 sample.
 
 ```sh
 cd firmware
