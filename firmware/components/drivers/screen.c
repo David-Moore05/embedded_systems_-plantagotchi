@@ -36,7 +36,6 @@ static const char *const REASON_WORDS[] = {
     [REASON_HOT]     = "TOO HOT",
     [REASON_COLD]    = "COLD",
     [REASON_DARK]    = "DARK",
-    [REASON_BRIGHT]  = "BRIGHT",
 };
 
 /* What is on the screen now. */

@@ -8,9 +8,10 @@
 #include "esp_err.h"
 #include "app_queues.h"
 #include "tasks.h"
+#include "config.h"
+#include "tick.h"
 #include "wifi.h"
 #include "mqtt.h"
-#include "config.h"
 #include "lcd.h"
 #include "sensors.h"
 #include "pump.h"
@@ -57,7 +58,7 @@ void app_main(void)
 
     /* 4. Tasks, pinned to their cores. ctrl's handle goes to the tick timer
      * in step 6. */
-    ctrl_task_start();
+    TaskHandle_t ctrl = ctrl_task_start();
     display_task_start();
     TaskHandle_t stats = stats_task_start();
     cmd_task_start(stats);
@@ -67,5 +68,6 @@ void app_main(void)
     wifi_start(net_events);
     mqtt_start(net_events, cmd_q);
 
-    /* 6. Tick timer, last, so ctrl gets no tick before everything exists (TODO) */
+    /* 6. Tick timer, last, so ctrl gets no tick before everything exists */
+    ESP_ERROR_CHECK(tick_init(CTRL_PERIOD_MS, ctrl));
 }

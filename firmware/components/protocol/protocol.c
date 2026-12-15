@@ -36,7 +36,6 @@ static const char *const MOOD_NAMES[] = {
 static const char *const REASON_NAMES[] = {
     [REASON_NONE] = "",          [REASON_THIRSTY] = "thirsty", [REASON_SOGGY] = "soggy",
     [REASON_HOT] = "hot",        [REASON_COLD] = "cold",       [REASON_DARK] = "dark",
-    [REASON_BRIGHT] = "bright",
 };
 static const char *const PUMP_NAMES[] = {
     [PUMP_IDLE] = "idle", [PUMP_WATERING] = "watering", [PUMP_LOCKOUT] = "lockout",
