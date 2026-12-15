@@ -17,7 +17,7 @@ All project docs are in `docs/`, numbered in reading order. Read the ones your t
 | `docs/07-wiring.md` | The real circuit: pins, breadboard layout, calibration values |
 | `docs/08-testing.md` | How work is checked, including the agent-check prompt |
 | `docs/09-design.md` | A plain-English tour of the design: tasks, queues, peripherals, and what happens when a sensor, serial link or Wi-Fi fails |
-| `docs/10-next-steps.md` | What we would do with another week: a real pump, a secure MQTT link, settings kept across restarts |
+| `docs/10-next-steps.md` | What we would do with another week: a printed circuit board, and a real water pump |
 
 ## Which doc wins when they disagree
 
