@@ -25,7 +25,7 @@ There are five tasks of our own. Priorities are **rate-monotonic**: the shorter 
 | Task | Core | Priority | Wakes up | What it does |
 | --- | --- | --- | --- | --- |
 | `ctrl` | 1 | 6 (highest) | Every 100 ms, from the timer interrupt | Reads the three sensors, runs the waterer and switches the pump LED, works out the mood, and sends the mood, telemetry and events on |
-| `display` | 1 | 4 | When `ctrl` sends a new plant state | Redraws the face and readings on the LCD and sets the RGB LED colour |
+| `display` | 1 | 4 | When `ctrl` sends a new plant state | Redraws the face and readings on the LCD, and plays the new mood's sound whenever the mood changes |
 | `cmd` | 0 | 3 | When a command arrives | Carries out `period`, `set`, `status` and `load`, and replies to the host |
 | `mqtt_pub` | 0 | 2 | When telemetry or an event is queued | Turns each one into JSON and publishes it, holding them back while offline |
 | `stats` | 0 | 1 (lowest) | Every 10 s | Collects timing, CPU, stack and memory figures, logs them and publishes them. Also burns CPU on purpose for the overload test |
@@ -91,12 +91,12 @@ Each peripheral has exactly one owner task, so two tasks can never fight over th
 
 | Peripheral | What it's for | How it's driven | Owner |
 | --- | --- | --- | --- |
-| Soil moisture sensor | Moisture, 0–100 % | ADC1 (one-shot reads) | `ctrl` |
-| Light sensor (LDR) | Light, 0–100 % | ADC1 | `ctrl` |
+| Capacitive soil moisture sensor | Moisture, 0–100 % (wetter reads lower) | ADC1 (one-shot reads) | `ctrl` |
+| Phototransistor | Light, 0–100 % (brighter reads higher) | ADC1 | `ctrl` |
 | LM35 | Temperature in °C (10 mV per °C) | ADC1 | `ctrl` |
 | Blue LED | Stands in for the pump | GPIO on/off | `ctrl` |
-| 16x2 LCD with I2C backpack | Face, mood text and readings | I2C master | `display` |
-| RGB LED | Mood colour: green, amber, red, off | LEDC PWM, 3 channels | `display` |
+| 16x2 LCD | Face, mood text and readings | 6 GPIO outputs: its 4-bit parallel bus | `display` |
+| Speaker, through a 2N3904 | A sound for each mood it changes to | LEDC PWM square wave | `display` |
 | GPTimer | The 100 ms tick | Hardware timer interrupt | Starts `ctrl`'s cycle |
 | Wi-Fi radio | Link to the broker | ESP-IDF Wi-Fi driver | `net` (Wi-Fi and MQTT code) |
 
@@ -124,15 +124,12 @@ The pump can therefore run for at most 5 s in every 65 s, however wrong the sens
 
 ### A serial link fails
 
-The board has two serial links.
+The board's only serial link is **the USB serial port to a computer**. It is only for flashing and for log messages. The plant doesn't need it. Unplugged, the board runs exactly the same. The only regular log line is `stats` every 10 s, and `ctrl` never logs at all, so the serial port can't slow the control loop either way.
 
-**The I2C bus to the LCD.** Only `display` uses it.
-- If the LCD stops answering, ESP-IDF's I2C master driver returns an error when its time limit runs out, instead of hanging forever. That limit is set in `lcd.c`, and it must be a finite timeout, not "wait forever".
-- The worst case is a slow or blank screen. `ctrl` is unaffected: it never waits for `display`, it just overwrites the 1-deep mood mailbox. If `display` falls behind, it simply draws the latest mood when it catches up. Mood changes are not queued up.
-- `ctrl` has the higher priority on core 1, so a stuck redraw can't take time away from the control loop.
-- A slow bus shows up in `stats` as a large `worst_redraw_us`.
-
-**The USB serial port to a computer.** It is only for flashing and for log messages. The plant doesn't need it. Unplugged, the board runs exactly the same. The only regular log line is `stats` every 10 s, and `ctrl` never logs at all, so the serial port can't slow the control loop either way.
+**The LCD is not on a serial bus.** It is driven over its 4-bit parallel bus: six plain GPIO outputs. Its RW pin is tied to GND, so the ESP32 only ever writes to it and waits a fixed time after each command, instead of reading the LCD's busy flag. If the LCD is unplugged or broken, nothing can hang: the writes simply go nowhere, and the screen is blank.
+- `ctrl` is unaffected either way. It never waits for `display`; it just overwrites the 1-deep mood mailbox. If `display` falls behind, it draws the latest mood when it catches up, so mood changes never queue up.
+- `ctrl` has the higher priority on core 1, so a slow redraw can't take time away from the control loop.
+- A slow redraw shows up in `stats` as a large `worst_redraw_us`.
 
 ### Wi-Fi fails
 

@@ -32,6 +32,7 @@ plantagotchi/
 │   │       ├── cmd_task.c
 │   │       ├── mqtt_pub_task.c
 │   │       └── stats_task.c
+│   ├── test/bringup/            Hardware bring-up app: tries each part on its own, prints raw sensor values (Holly)
 │   └── components/
 │       ├── logic/               Pure C: no FreeRTOS, no hardware
 │       │   ├── plant_types.h    reading_t, mood_t, reason_t, pump_state_t, plant_state_t, telemetry_t, event_t
@@ -44,9 +45,9 @@ plantagotchi/
 │       │   └── test/            Unit tests, run on the computer with run.sh
 │       ├── drivers/             Thin wrappers over ESP-IDF drivers
 │       │   ├── sensors.c/.h     ADC1: moisture, light, LM35
-│       │   ├── lcd.c/.h         HD44780 over the I2C backpack
+│       │   ├── lcd.c/.h         HD44780 over its 4-bit parallel bus
 │       │   ├── faces.c/.h       Glyphs for each mood
-│       │   ├── rgb_led.c/.h     LEDC PWM, mood colours
+│       │   ├── speaker.c/.h     LEDC square-wave tones through a 2N3904
 │       │   ├── pump.c/.h        Blue LED on GPIO 13
 │       │   └── tick.c/.h        GPTimer 100 ms ISR
 │       └── net/                 From the L16 sample
@@ -92,7 +93,7 @@ Drivers don't read `config.h`. `main.c` passes them their pins in their `*_init(
 | Task | Prio | Core | Woken by | Owns | Sends |
 | --- | --- | --- | --- | --- | --- |
 | `ctrl` | 6 | 1 | `tick` ISR notification | Sensors, pump LED, waterer and mood state, working copy of settings | `mood_mbox`, `telemetry_q`, `ctrl_timing_mbox` |
-| `display` | 4 | 1 | `mood_mbox` | LCD, RGB LED | `display_timing_mbox` |
+| `display` | 4 | 1 | `mood_mbox` | LCD, speaker | `display_timing_mbox` |
 | `cmd` | 3 | 0 | `cmd_q` | The master copy of settings | `settings_q`, replies via `net`, `load` notification to `stats` |
 | `mqtt_pub` | 2 | 0 | `telemetry_q` | The offline backlog | MQTT publishes via `net` |
 | `stats` | 1 | 0 | Every 10 s | The CPU-burn loop for `load` | `stats` messages via `net` |
@@ -169,13 +170,16 @@ bool proto_parse_cmd(const char *text, parsed_cmd_t *out);
 /* drivers */
 esp_err_t sensors_init(const sensors_pins_t *pins);
 esp_err_t sensors_read(reading_t *out);
-esp_err_t lcd_init(i2c_port_num_t port, int sda, int scl, uint8_t addr);
+esp_err_t sensors_read_raw(sensors_raw_t *out);   /* raw counts and mV, for calibration */
+esp_err_t lcd_init(const lcd_pins_t *pins);
+void      lcd_clear(void);
 void      lcd_write_at(uint8_t row, uint8_t col, const char *text);
 void      lcd_set_glyph(uint8_t slot, const uint8_t rows[LCD_GLYPH_ROWS]);
 void      lcd_put_glyph(uint8_t row, uint8_t col, uint8_t slot);
 void      faces_draw(mood_t mood);
-esp_err_t rgb_led_init(int red_gpio, int green_gpio, int blue_gpio);
-void      rgb_led_set_mood(mood_t mood);
+esp_err_t speaker_init(int gpio);
+esp_err_t speaker_tone(uint32_t freq_hz, uint32_t duration_ms); /* returns at once */
+void      speaker_off(void);
 esp_err_t pump_init(int gpio);
 void      pump_set(bool on);
 esp_err_t tick_init(uint32_t period_ms, TaskHandle_t notify);
@@ -192,7 +196,7 @@ JSON is built with `snprintf` into fixed buffers. The messages have a fixed shap
 
 1. Initialise NVS (Wi-Fi needs it).
 2. Create the queues, mailboxes and event group.
-3. Initialise the drivers: sensors, LCD, RGB LED, pump (off).
+3. Initialise the drivers: sensors, LCD, speaker (silent), pump (off).
 4. Create the tasks, pinned to their cores.
 5. Start `net`. Control doesn't depend on it.
 6. Start the `tick` timer **last**, so `ctrl` gets no tick before everything it uses exists.
