@@ -10,6 +10,11 @@
 #include "tasks.h"
 #include "wifi.h"
 #include "mqtt.h"
+#include "config.h"
+#include "lcd.h"
+#include "sensors.h"
+#include "pump.h"
+#include "speaker.h"
 
 /* Wi-Fi keeps calibration data in NVS, so it must be ready first. */
 static void nvs_init(void)
@@ -22,6 +27,23 @@ static void nvs_init(void)
     ESP_ERROR_CHECK(err);
 }
 
+/* Starts each part with its pins from config.h. Any failure stops the
+ * program here, before the tasks start. pump_init leaves the LED off. */
+static void drivers_init(void)
+{
+    const sensors_pins_t sensor_pins = {
+        .moisture_gpio = MOISTURE_GPIO, .light_gpio = LIGHT_GPIO, .temp_gpio = TEMP_GPIO,
+    };
+    const lcd_pins_t lcd_pins = {
+        .rs = LCD_RS_GPIO, .e = LCD_E_GPIO,
+        .d4 = LCD_D4_GPIO, .d5 = LCD_D5_GPIO, .d6 = LCD_D6_GPIO, .d7 = LCD_D7_GPIO,
+    };
+    ESP_ERROR_CHECK(sensors_init(&sensor_pins));
+    ESP_ERROR_CHECK(lcd_init(&lcd_pins));
+    ESP_ERROR_CHECK(speaker_init(SPEAKER_GPIO));
+    ESP_ERROR_CHECK(pump_init(PUMP_LED_GPIO));
+}
+
 void app_main(void)
 {
     /* 1. NVS */
@@ -30,7 +52,8 @@ void app_main(void)
     /* 2. Queues, mailboxes and the event group */
     app_queues_init();
 
-    /* 3. Drivers: sensors, LCD, speaker, pump off (TODO: needs the pins) */
+    /* 3. Drivers: sensors, LCD, speaker, pump off */
+    drivers_init();
 
     /* 4. Tasks, pinned to their cores. ctrl's handle goes to the tick timer
      * in step 6. */
