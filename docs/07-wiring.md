@@ -218,6 +218,6 @@ The values are named `#define`s at the top of `firmware/components/drivers/senso
 | Moisture, dry | `MOISTURE_ADC_DRY` | Probe in dry air | 0 |
 | Moisture, wet | `MOISTURE_ADC_WET` | Probe in a glass of water, up to the line | 2550 |
 | Light, dark | `LIGHT_ADC_DARK` | Phototransistor covered | 100 |
-| Light, bright | `LIGHT_ADC_BRIGHT` | Phone torch held over it | 3800 |
+| Light, bright | `LIGHT_ADC_BRIGHT` | Phone torch held over it | 4095 |
 
 The LM35 needs no calibration: check that the bring-up app's reading roughly matches a thermometer.
