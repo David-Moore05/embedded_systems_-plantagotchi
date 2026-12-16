@@ -10,6 +10,7 @@
  * the bring-up app (firmware/test/bringup, key 4). Called only by ctrl.
  */
 #include "sensors.h"
+#include <math.h>
 #include "esp_adc/adc_oneshot.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
@@ -117,6 +118,21 @@ static uint8_t to_percent(int raw, int at_zero, int at_full)
     return (uint8_t)pct;
 }
 
+/* Maps light raw to 0–100 % on a square-root curve so normal indoor light reads
+ * mid-range; measured: dim room raw ~1400 → ~58 %.
+ * fraction is the same clamped 0–1 straight-line value as to_percent. */
+static uint8_t light_percent(int raw)
+{
+    float fraction = (float)(raw - LIGHT_ADC_DARK) / (LIGHT_ADC_BRIGHT - LIGHT_ADC_DARK);
+    if (fraction < 0.0f) {
+        fraction = 0.0f;
+    }
+    if (fraction > 1.0f) {
+        fraction = 1.0f;
+    }
+    return (uint8_t)(PERCENT_MAX * sqrtf(fraction));
+}
+
 esp_err_t sensors_read(reading_t *out)
 {
     sensors_raw_t raw;
@@ -125,7 +141,7 @@ esp_err_t sensors_read(reading_t *out)
         return err;
     }
     out->moisture_pct = to_percent(raw.moisture.raw, MOISTURE_ADC_DRY, MOISTURE_ADC_WET);
-    out->light_pct = to_percent(raw.light.raw, LIGHT_ADC_DARK, LIGHT_ADC_BRIGHT);
+    out->light_pct = light_percent(raw.light.raw);
     out->temp_c = raw.temp.mv / LM35_MV_PER_C;
     return ESP_OK;
 }
