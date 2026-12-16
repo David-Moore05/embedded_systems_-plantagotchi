@@ -53,7 +53,7 @@ static void test_happy_in_the_middle_of_every_band(void)
 static void test_happy_at_the_edges_of_its_bands(void)
 {
     TEST_ASSERT_EQUAL(MOOD_HAPPY, feed(40, 30, 16.0f));
-    TEST_ASSERT_EQUAL(MOOD_HAPPY, feed(70, 90, 26.0f));
+    TEST_ASSERT_EQUAL(MOOD_HAPPY, feed(70, 90, 30.0f));
 }
 
 /* ---- Each rule on its own ---- */
@@ -62,7 +62,7 @@ static void test_each_sad_reason(void)
 {
     assert_sad(REASON_THIRSTY, feed(24, GOOD_L, GOOD_T));
     assert_sad(REASON_SOGGY,   feed(81, GOOD_L, GOOD_T));
-    assert_sad(REASON_HOT,     feed(GOOD_M, GOOD_L, 30.5f));
+    assert_sad(REASON_HOT,     feed(GOOD_M, GOOD_L, 33.5f));
     assert_sad(REASON_COLD,    feed(GOOD_M, GOOD_L, 11.5f));
     assert_sad(REASON_DARK,    feed(GOOD_M, 14, GOOD_T));
 }
@@ -73,7 +73,7 @@ static void test_dead(void)
     setUp();
     TEST_ASSERT_EQUAL(MOOD_DEAD, feed(GOOD_M, GOOD_L, 4.5f));
     setUp();
-    TEST_ASSERT_EQUAL(MOOD_DEAD, feed(GOOD_M, GOOD_L, 35.0f));
+    TEST_ASSERT_EQUAL(MOOD_DEAD, feed(GOOD_M, GOOD_L, 38.0f));
     TEST_ASSERT_EQUAL(REASON_NONE, reason);
 }
 
@@ -83,9 +83,9 @@ static void test_light_has_no_upper_limit(void)
     TEST_ASSERT_EQUAL(REASON_NONE, reason);
 }
 
-static void test_just_below_35_degrees_is_hot_not_dead(void)
+static void test_just_below_38_degrees_is_hot_not_dead(void)
 {
-    assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 34.9f));
+    assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 37.9f));
 }
 
 static void test_okay_just_outside_each_happy_band(void)
@@ -98,7 +98,7 @@ static void test_okay_just_outside_each_happy_band(void)
     setUp();
     TEST_ASSERT_EQUAL(MOOD_OKAY, feed(GOOD_M, GOOD_L, 15.5f));
     setUp();
-    TEST_ASSERT_EQUAL(MOOD_OKAY, feed(GOOD_M, GOOD_L, 26.5f));
+    TEST_ASSERT_EQUAL(MOOD_OKAY, feed(GOOD_M, GOOD_L, 30.5f));
 }
 
 /* ---- First match wins (PB1) and the order of Sad reasons (PB3) ---- */
@@ -116,19 +116,19 @@ static void test_sad_beats_okay(void)
 
 static void test_most_urgent_sad_reason_wins(void)
 {
-    assert_sad(REASON_THIRSTY, feed(20, 10, 31.0f));   /* thirsty, hot and dark */
+    assert_sad(REASON_THIRSTY, feed(20, 10, 34.0f));   /* thirsty, hot and dark */
     setUp();
-    assert_sad(REASON_SOGGY, feed(85, 10, 31.0f));     /* soggy, hot and dark */
+    assert_sad(REASON_SOGGY, feed(85, 10, 34.0f));     /* soggy, hot and dark */
     setUp();
-    assert_sad(REASON_HOT, feed(GOOD_M, 10, 31.0f));   /* hot and dark */
+    assert_sad(REASON_HOT, feed(GOOD_M, 10, 34.0f));   /* hot and dark */
     setUp();
     assert_sad(REASON_COLD, feed(GOOD_M, 10, 11.0f));  /* cold and dark */
 }
 
 static void test_a_more_urgent_reason_takes_over_at_once(void)
 {
-    assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 31.0f));
-    assert_sad(REASON_THIRSTY, feed(24, GOOD_L, 31.0f));
+    assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 34.0f));
+    assert_sad(REASON_THIRSTY, feed(24, GOOD_L, 34.0f));
 }
 
 /* ---- Hysteresis (PB2) ---- */
@@ -165,16 +165,16 @@ static void test_dead_clears_only_3_past_the_limit(void)
 
 static void test_hot_clears_only_3_below_the_limit(void)
 {
+    assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 33.5f));
     assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 30.5f));
-    assert_sad(REASON_HOT, feed(GOOD_M, GOOD_L, 27.5f));
-    TEST_ASSERT_EQUAL(MOOD_OKAY, feed(GOOD_M, GOOD_L, 26.5f));
+    TEST_ASSERT_EQUAL(MOOD_HAPPY, feed(GOOD_M, GOOD_L, 30.0f));
 }
 
 static void test_sad_margin_applies_only_to_the_current_reason(void)
 {
     assert_sad(REASON_THIRSTY, feed(24, GOOD_L, GOOD_T));
-    assert_sad(REASON_THIRSTY, feed(26, GOOD_L, 29.0f));   /* still in thirsty's margin */
-    TEST_ASSERT_EQUAL(MOOD_OKAY, feed(30, GOOD_L, 29.0f)); /* 29 °C was never HOT */
+    assert_sad(REASON_THIRSTY, feed(26, GOOD_L, 32.0f));   /* still in thirsty's margin */
+    TEST_ASSERT_EQUAL(MOOD_OKAY, feed(30, GOOD_L, 32.0f)); /* 32 °C was never HOT */
 }
 
 static void test_reason_is_cleared_when_no_longer_sad(void)
@@ -194,7 +194,7 @@ int main(void)
     RUN_TEST(test_each_sad_reason);
     RUN_TEST(test_dead);
     RUN_TEST(test_light_has_no_upper_limit);
-    RUN_TEST(test_just_below_35_degrees_is_hot_not_dead);
+    RUN_TEST(test_just_below_38_degrees_is_hot_not_dead);
     RUN_TEST(test_okay_just_outside_each_happy_band);
     RUN_TEST(test_dead_beats_sad);
     RUN_TEST(test_sad_beats_okay);
