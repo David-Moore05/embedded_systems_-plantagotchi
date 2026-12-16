@@ -90,6 +90,8 @@ void mqtt_start(EventGroupHandle_t net_events, QueueHandle_t cmd_q)
 
 bool mqtt_publish(const char *topic, const char *payload, int qos, bool retain)
 {
-    if (!(xEventGroupGetBits(events) & MQTT_UP)) return false;
+    /* events is NULL until mqtt_start() runs. mqtt_pub and stats start before
+     * the network, and ctrl's boot event can reach mqtt_pub that early. */
+    if (events == NULL || !(xEventGroupGetBits(events) & MQTT_UP)) return false;
     return esp_mqtt_client_publish(client, topic, payload, LEN_FROM_STRING, qos, retain) >= 0;
 }

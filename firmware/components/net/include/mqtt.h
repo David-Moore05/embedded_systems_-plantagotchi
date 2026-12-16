@@ -27,6 +27,6 @@ typedef struct {
 void mqtt_start(EventGroupHandle_t net_events, QueueHandle_t cmd_q);
 
 /* Publish payload on a full topic (e.g. MQTT_TOPIC_ROOT "/telemetry").
- * Returns false at once if MQTT is down. May block briefly while sending,
+ * Returns false at once if MQTT is down or not started yet. May block briefly while sending,
  * so call it only from core-0 tasks, never from ctrl. */
 bool mqtt_publish(const char *topic, const char *payload, int qos, bool retain);
