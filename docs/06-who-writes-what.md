@@ -29,11 +29,10 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | Done |
 | Sensors and calibration | `components/drivers/sensors*` | Done |
 | Pump LED | `components/drivers/pump*` | Done |
-| Speaker | `components/drivers/speaker*` | In progress: driver written; the speaker isn't on the board yet (add-on) |
 | LCD driver | `components/drivers/lcd*` | Done |
 | Hardware bring-up test app | `firmware/test/bringup/` | Done |
-| Faces | `components/drivers/faces*` | In progress: written, to check on the screen (bring-up key 5) |
-| `display` task | `main/tasks/display_task.c` | In progress: face, mood and readings done; sound and redraw timing to do |
+| Faces | `components/drivers/faces*` | Done |
+| `display` task | `main/tasks/display_task.c` | Done: face, mood, readings and redraw timing |
 
 ## David – the control loop and the case
 

@@ -4,14 +4,14 @@ CS4447 Embedded Real-Time Systems · Dec 8, 2026 · @Emer O’Connor
 
 ## Overview
 
-The Plantagotchi is a plant pot companion that reads soil moisture, light and temperature, and shows how the plant feels as a face on a 16x2 character LCD, with the three readings underneath. A speaker plays a short sound for each mood it changes to, and a 3D-printed case holds it all. Readings go to a host over MQTT, and the host can send commands back.
+The Plantagotchi is a plant pot companion that reads soil moisture, light and temperature, and shows how the plant feels as a face on a 16x2 character LCD, with the three readings underneath. A 3D-printed case holds it all. Readings go to a host over MQTT, and the host can send commands back.
 
-| Mood | Face and text | Sound when it starts |
-| --- | --- | --- |
-| Happy | Smiling face, `HAPPY` | Happy sound |
-| Okay | Neutral face, `OKAY` | Okay sound |
-| Sad | Sad face, `SAD: <reason>` (e.g. THIRSTY) | Sad sound |
-| Dead | Crossed-out eyes, `DEAD` | Dead sound |
+| Mood | Face and text |
+| --- | --- |
+| Happy | Smiling face, `HAPPY` |
+| Okay | Neutral face, `OKAY` |
+| Sad | Sad face, `SAD: <reason>` (e.g. THIRSTY) |
+| Dead | Crossed-out eyes, `DEAD` |
 
 The bottom line always shows `M<moisture %> L<light %> T<temp>C`, e.g. `M52 L70 T21C`.
 
@@ -32,7 +32,7 @@ Every mandatory requirement has a planned answer; requirement 4 depends on the a
 | 2 | ISR deferring to a task | Timer ISR wakes the control task every 100 ms with a `FromISR` notification |
 | 3 | Queues, incl. bi-directional | Telemetry queue (control to MQTT) and command queue (MQTT to command task), with replies on the reply topic |
 | 4 | Real-time control | Auto-waterer: bang-bang control with hysteresis and a safety timeout, every 100 ms, in the highest-priority task |
-| 5 | Sensor or actuator | Soil moisture and light on the ADC, an LM35 temperature sensor, a 16x2 LCD, a speaker and the blue waterer LED |
+| 5 | Sensor or actuator | Soil moisture and light on the ADC, an LM35 temperature sensor, a 16x2 LCD and the blue waterer LED |
 | 6 | External interface | MQTT to the public broker `test.mosquitto.org`: telemetry out, commands in, Grafana dashboard plus a small host script |
 | 7 | Timing evidence | Task timing logged in code (period, execution time, worst case), deadline-miss counters, and an overload test showing control is unaffected |
 
@@ -48,7 +48,6 @@ All analog sensors go on ADC1 pins, because ADC2 stops working while Wi-Fi is on
 | PT5I850AC phototransistor + resistor to GND | Light % | ADC1 | 39 | Brighter reads higher. Calibrate dark and bright readings |
 | LM35 temperature sensor (3 pins: +Vs, Vout, GND) | °C | ADC1 | 34 | Needs a 4–30 V supply, so power it from 5 V, not 3.3 V. Vout is 10 mV per °C (0.2 V at 20 °C), safe for the ADC. Use 0 dB attenuation; readings below about 10 °C are unreliable on the ESP32's ADC |
 | 16x2 LCD (HD44780, no backpack) | Face and readings | 4-bit parallel, GPIO | RS 16, E 17, D4–D7 18, 19, 21, 22 | RW tied to GND: see the LCD note below |
-| Speaker + 2N3904 transistor | A sound for each mood it changes to | LEDC PWM | 23 (through 1 kΩ to the base) | The speaker runs from 5 V; the transistor switches it |
 | Blue LED | Waterer "pump on" | GPIO | 13 | Stands in for a pump or valve |
 | 3D-printed case | Holds the board, LCD and LEDs | – | – | Designed and printed by David; leave openings for the LCD and sensor leads |
 
@@ -71,7 +70,7 @@ Five application tasks with rate-monotonic priorities (shorter period, higher pr
 | Task | Priority | Core | Trigger | Job | Stack (start, then measure) |
 | --- | --- | --- | --- | --- | --- |
 | `ctrl` | 6 | 1 | Every 100 ms (timer ISR) | Read sensors, run the waterer, work out the mood, send telemetry every 1 s | 4096 B |
-| `display` | 4 | 1 | Mood change, at most every 250 ms | Redraw the face and readings on the LCD, and play the new mood's sound | 4096 B |
+| `display` | 4 | 1 | Mood change, at most every 250 ms | Redraw the face and readings on the LCD | 4096 B |
 | `cmd` | 3 | 0 | Command arrives | Parse commands, pass settings to `ctrl`, reply on the reply topic | 3072 B |
 | `mqtt_pub` | 2 | 0 | Telemetry in its queue | Publish JSON readings; hold a backlog while offline | 4096 B |
 | `stats` | 1 | 0 | Every 10 s | Print `vTaskGetRunTimeStats()`, stack high-water marks and deadline-miss counts | 3072 B |

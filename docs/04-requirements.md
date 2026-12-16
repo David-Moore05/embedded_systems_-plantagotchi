@@ -2,7 +2,7 @@
 
 CS4447 Embedded Real-Time Systems · Sources: [the course spec](01-CS4447%20Embedded%20Project%20Spec.pdf) (draft) and [03-initial-plan.md](03-initial-plan.md)
 
-The Plantagotchi is a plant pot companion. It reads soil moisture, light and temperature, shows the plant's mood as a face on a 16x2 LCD, plays a sound for each mood it changes to, waters the plant automatically (shown by a blue LED), and reports to a host over MQTT.
+The Plantagotchi is a plant pot companion. It reads soil moisture, light and temperature, shows the plant's mood as a face on a 16x2 LCD, waters the plant automatically (shown by a blue LED), and reports to a host over MQTT.
 
 "Spec" in the tables refers to the numbered mandatory requirements in the course spec. **Must** means required to pass a spec requirement; **Should** means planned but not mandatory.
 
@@ -39,7 +39,7 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 | IO4 | Dropped: the RGB LED was removed from the design. |
 | IO5 | Must drive the blue "pump" LED (GPIO 13) from the waterer. |
 | IO6 | All LCD writes must happen in `display`, and only changed fields are redrawn. |
-| IO7 | Should play a short pre-set sound on the speaker (GPIO 23, through a 2N3904) for each mood, played whenever the mood changes to it: one sound each for Happy, Okay, Sad and Dead. `display` plays it, without waiting for it to finish. |
+| IO7 | Dropped: the mood sounds and the speaker were removed from the design. |
 
 ## 4. Plant behaviour
 
