@@ -26,7 +26,6 @@
 
 /* Outputs */
 #define PUMP_LED_GPIO   13   /* blue LED, active high */
-#define SPEAKER_GPIO    23   /* 1 kΩ to the 2N3904 base */
 
 /* ---- Task priorities (rate-monotonic: the shortest period gets the highest) ---- */
 #define CTRL_TASK_PRIO      6

@@ -21,7 +21,6 @@
 #include "pump.h"
 #include "screen.h"
 #include "sensors.h"
-#include "speaker.h"
 
 static const char *TAG = "bringup";
 
@@ -34,7 +33,6 @@ static const char *TAG = "bringup";
 #define KEY_ALL_OFF   '0'
 #define KEY_LCD       '1'
 #define KEY_PUMP      '2'
-#define KEY_SPEAKER   '3'
 #define KEY_SENSORS   '4'
 #define KEY_FACES     '5'
 
@@ -43,22 +41,7 @@ static const char *TAG = "bringup";
 #define LCD_COUNTER_MS      1000
 #define PUMP_HALF_PERIOD_MS 500   /* on 0.5 s, off 0.5 s: 1 Hz */
 #define SENSORS_PERIOD_MS   500
-#define NOTE_GAP_MS         50    /* silence between notes, so they sound separate */
 #define FACE_PERIOD_MS      2000  /* how long each face stays up */
-
-/* One note of the speaker test. A freq_hz of 0 is a rest. */
-typedef struct {
-    uint32_t freq_hz;
-    uint32_t ms;
-} note_t;
-
-/* A 440 Hz beep for 0.5 s, a pause, then a C major scale from C4 to C5. */
-static const note_t SPEAKER_TUNE[] = {
-    { 440, 500 }, { 0, 300 },
-    { 262, 300 }, { 294, 300 }, { 330, 300 }, { 349, 300 },
-    { 392, 300 }, { 440, 300 }, { 494, 300 }, { 523, 600 },
-};
-#define SPEAKER_TUNE_LEN  (sizeof(SPEAKER_TUNE) / sizeof(SPEAKER_TUNE[0]))
 
 /* The faces test: each mood with made-up readings that fit it. */
 static const plant_state_t FACE_DEMOS[] = {
@@ -70,15 +53,14 @@ static const plant_state_t FACE_DEMOS[] = {
 #define FACE_DEMOS_LEN  (sizeof(FACE_DEMOS) / sizeof(FACE_DEMOS[0]))
 
 /* Which drivers started, so a test whose driver failed is never run. */
-static bool s_lcd_ok, s_pump_ok, s_sensors_ok, s_speaker_ok, s_keys_ok;
+static bool s_lcd_ok, s_pump_ok, s_sensors_ok, s_keys_ok;
 
 /* The state of each test. A test runs while its *_on flag is set; its
  * next_ms is when it next has something to do. */
-static bool s_lcd_on, s_pump_on, s_speaker_on, s_sensors_on, s_faces_on;
-static int64_t s_lcd_next_ms, s_pump_next_ms, s_speaker_next_ms, s_sensors_next_ms, s_faces_next_ms;
+static bool s_lcd_on, s_pump_on, s_sensors_on, s_faces_on;
+static int64_t s_lcd_next_ms, s_pump_next_ms, s_sensors_next_ms, s_faces_next_ms;
 static uint32_t s_lcd_count;
 static bool s_pump_lit;
-static size_t s_note;
 static size_t s_face;
 
 static int64_t now_ms(void)
@@ -91,12 +73,11 @@ static void print_menu(void)
     printf("\n=== Plantagotchi bring-up ===\n"
            "  %c  LCD: \"%s\" on row 0, a counter on row 1\n"
            "  %c  Pump LED: blink at 1 Hz\n"
-           "  %c  Speaker: 440 Hz beep, then a C major scale\n"
            "  %c  Sensors: raw, mV and value every %d ms\n"
            "  %c  Faces: each mood's face with made-up readings, %d s each\n"
            "  %c  Everything off\n"
            "Any other key shows this menu again.\n\n",
-           KEY_LCD, LCD_TITLE, KEY_PUMP, KEY_SPEAKER, KEY_SENSORS, SENSORS_PERIOD_MS,
+           KEY_LCD, LCD_TITLE, KEY_PUMP, KEY_SENSORS, SENSORS_PERIOD_MS,
            KEY_FACES, FACE_PERIOD_MS / MS_PER_S, KEY_ALL_OFF);
 }
 
@@ -122,7 +103,6 @@ static void init_drivers(void)
     };
     s_lcd_ok = init_ok("LCD", lcd_init(&lcd_pins));
     s_pump_ok = init_ok("Pump LED", pump_init(PUMP_LED_GPIO));
-    s_speaker_ok = init_ok("Speaker", speaker_init(SPEAKER_GPIO));
     s_sensors_ok = init_ok("Sensors", sensors_init(&sensor_pins));
     s_keys_ok = init_ok("Serial keys",
                         uart_driver_install(CONSOLE_UART, UART_RX_BUF_BYTES, 0, 0, NULL, 0));
@@ -132,10 +112,9 @@ static void init_drivers(void)
 
 static void all_off(void)
 {
-    s_lcd_on = s_pump_on = s_speaker_on = s_sensors_on = s_faces_on = false;
+    s_lcd_on = s_pump_on = s_sensors_on = s_faces_on = false;
     lcd_clear();
     pump_set(false);
-    speaker_off();
     printf("Everything off.\n");
 }
 
@@ -169,10 +148,6 @@ static void handle_key(int key)
     case KEY_PUMP:
         start("Pump LED", s_pump_ok, &s_pump_on, &s_pump_next_ms);
         s_pump_lit = false;
-        break;
-    case KEY_SPEAKER:
-        start("Speaker", s_speaker_ok, &s_speaker_on, &s_speaker_next_ms);
-        s_note = 0;
         break;
     case KEY_SENSORS:
         start("Sensors", s_sensors_ok, &s_sensors_on, &s_sensors_next_ms);
@@ -209,24 +184,6 @@ static void step_pump(int64_t now)
     s_pump_lit = !s_pump_lit;
     pump_set(s_pump_lit);
     s_pump_next_ms = now + PUMP_HALF_PERIOD_MS;
-}
-
-static void step_speaker(int64_t now)
-{
-    if (s_note >= SPEAKER_TUNE_LEN) {
-        s_speaker_on = false;
-        printf("Speaker test done.\n");
-        return;
-    }
-    const note_t *note = &SPEAKER_TUNE[s_note++];
-    if (note->freq_hz != 0) {
-        esp_err_t err = speaker_tone(note->freq_hz, note->ms);
-        if (err != ESP_OK) {
-            printf("speaker_tone(%lu Hz) failed: %s\n",
-                   (unsigned long)note->freq_hz, esp_err_to_name(err));
-        }
-    }
-    s_speaker_next_ms = now + note->ms + NOTE_GAP_MS;
 }
 
 static void step_sensors(int64_t now)
@@ -277,7 +234,6 @@ void app_main(void)
         int64_t now = now_ms();
         run_if_due(s_lcd_on, s_lcd_next_ms, now, step_lcd);
         run_if_due(s_pump_on, s_pump_next_ms, now, step_pump);
-        run_if_due(s_speaker_on, s_speaker_next_ms, now, step_speaker);
         run_if_due(s_sensors_on, s_sensors_next_ms, now, step_sensors);
         run_if_due(s_faces_on, s_faces_next_ms, now, step_faces);
         vTaskDelay(pdMS_TO_TICKS(LOOP_MS));

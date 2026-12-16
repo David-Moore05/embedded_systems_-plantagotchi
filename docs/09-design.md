@@ -25,7 +25,7 @@ There are five tasks of our own. Priorities are **rate-monotonic**: the shorter 
 | Task | Core | Priority | Wakes up | What it does |
 | --- | --- | --- | --- | --- |
 | `ctrl` | 1 | 6 (highest) | Every 100 ms, from the timer interrupt | Reads the three sensors, runs the waterer and switches the pump LED, works out the mood, and sends the mood, telemetry and events on |
-| `display` | 1 | 4 | When `ctrl` sends a new plant state | Redraws the face and readings on the LCD, and plays the new mood's sound whenever the mood changes |
+| `display` | 1 | 4 | When `ctrl` sends a new plant state | Redraws the face and readings on the LCD, and times each redraw |
 | `cmd` | 0 | 3 | When a command arrives | Carries out `period`, `set`, `status` and `load`, and replies to the host |
 | `mqtt_pub` | 0 | 2 | When telemetry or an event is queued | Turns each one into JSON and publishes it, holding them back while offline |
 | `stats` | 0 | 1 (lowest) | Every 10 s | Collects timing, CPU, stack and memory figures, logs them and publishes them. Also burns CPU on purpose for the overload test |
@@ -96,7 +96,6 @@ Each peripheral has exactly one owner task, so two tasks can never fight over th
 | LM35 | Temperature in °C (10 mV per °C) | ADC1 | `ctrl` |
 | Blue LED | Stands in for the pump | GPIO on/off | `ctrl` |
 | 16x2 LCD | Face, mood text and readings | 6 GPIO outputs: its 4-bit parallel bus | `display` |
-| Speaker, through a 2N3904 | A sound for each mood it changes to | LEDC PWM square wave | `display` |
 | GPTimer | The 100 ms tick | Hardware timer interrupt | Starts `ctrl`'s cycle |
 | Wi-Fi radio | Link to the broker | ESP-IDF Wi-Fi driver | `net` (Wi-Fi and MQTT code) |
 

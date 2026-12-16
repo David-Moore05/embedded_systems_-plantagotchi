@@ -12,7 +12,6 @@
 #include "sensors.h"
 #include "pump.h"
 #include "lcd.h"
-#include "speaker.h"
 #include "wifi.h"
 #include "mqtt.h"
 
@@ -43,7 +42,6 @@ static void drivers_init(void)
     ESP_ERROR_CHECK(sensors_init(&sensor_pins));
     ESP_ERROR_CHECK(pump_init(PUMP_LED_GPIO));   /* starts with the pump off */
     ESP_ERROR_CHECK(lcd_init(&lcd_pins));
-    ESP_ERROR_CHECK(speaker_init(SPEAKER_GPIO));
 }
 
 void app_main(void)
@@ -54,7 +52,7 @@ void app_main(void)
     /* 2. Queues, mailboxes and the event group */
     app_queues_init();
 
-    /* 3. Drivers: sensors, pump off, LCD, speaker */
+    /* 3. Drivers: sensors, pump off, LCD */
     drivers_init();
 
     /* 4. Tasks, pinned to their cores. ctrl's handle goes to the tick timer

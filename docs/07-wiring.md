@@ -2,7 +2,7 @@
 
 Interactive board map: https://claude.ai/artifact/BWTRNW1ZsuZGfnE6dtBnFB
 
-Owner: Holly · Status: **wired as built.** The speaker is a possible add-on and isn't on the board.
+Owner: Holly · Status: **wired as built.**
 
 Exactly how every part is wired, so anyone on the team can rebuild the circuit or check a connection from this page alone. The GPIO numbers match `firmware/main/config.h`. If you move a wire, update both this page and `config.h`.
 
@@ -22,7 +22,6 @@ Board: DFRobot FireBeetle ESP32 (DFR0478), ESP-IDF 6.1.
 | 21 | `LCD_D6_GPIO` | 16x2 LCD | D6 (pin 13) | Out | `lcd` |
 | 22 | `LCD_D7_GPIO` | 16x2 LCD | D7 (pin 14) | Out | `lcd` |
 | 13 | `PUMP_LED_GPIO` | Blue LED ("pump") | Anode, through its resistor | Out, active high | `pump` |
-| 23 | `SPEAKER_GPIO` | 2N3904 | Base, through 1 kΩ | Out (LEDC PWM) | `speaker` |
 
 All three sensors are on ADC1, because ADC2 doesn't work while Wi-Fi is on (C3). GPIO 34, 36 and 39 are input-only pins with no internal pull-ups, which is fine for analog inputs. None of the pins above is a flash or strapping pin (C5).
 
@@ -89,25 +88,12 @@ T (°C) = Vout (mV) / 10. Read at **0 dB attenuation** (about 0–0.95 V, so up 
 
 Active high: driving GPIO 13 high lights the LED.
 
-## Speaker
-
-| Connection | Goes to |
-| --- | --- |
-| GPIO 23 | 1 kΩ, then the 2N3904's base |
-| 2N3904 emitter | GND |
-| 2N3904 collector | Speaker − |
-| Speaker + | 5 V |
-
-The transistor switches the speaker's low side, so the speaker can run from 5 V while the ESP32 pin only supplies about 2.6 mA of base current. `speaker.c` drives a 50 % square wave at the note's frequency with LEDC, and holds the pin low when silent so no current flows through the speaker.
-
-To check (Holly): the speaker's impedance. An 8 Ω speaker straight across 5 V would pull far more than the 2N3904's 200 mA rating whenever the transistor is on, so it needs a series resistor. A flyback diode across the speaker (cathode to 5 V) also protects the transistor.
-
 ## Power
 
 | Rail | Comes from | Feeds |
 | --- | --- | --- |
 | 3.3 V | FireBeetle 3V3 pin | Moisture sensor, phototransistor |
-| 5 V | FireBeetle VCC pin (USB 5 V) | LM35, speaker, _LCD if 5 V_ |
+| 5 V | FireBeetle VCC pin (USB 5 V) | LM35, _LCD if 5 V_ |
 | GND | FireBeetle GND | Everything |
 
 ## Breadboard layout
