@@ -13,7 +13,9 @@
  * it is Sad, only the limit for the current reason does.
  *
  * The thresholds are fixed here, not settings (PB4). They are starting
- * values from docs/04-requirements.md, to tune after calibration.
+ * values from docs/04-requirements.md, to tune after calibration. The
+ * temperature limits are set warm because the LM35 sits in the case next to
+ * the board and screen, so it reads a few degrees above the room.
  * Plain C, no FreeRTOS or ESP-IDF.
  */
 #include <stdbool.h>
@@ -24,12 +26,12 @@
 /* Dead */
 #define DEAD_MOISTURE_BELOW   10
 #define DEAD_TEMP_BELOW       5
-#define DEAD_TEMP_FROM        35   /* dead at this temperature or above */
+#define DEAD_TEMP_FROM        38   /* dead at this temperature or above */
 
 /* Sad, one limit per reason */
 #define THIRSTY_BELOW         25   /* moisture */
 #define SOGGY_ABOVE           80   /* moisture */
-#define HOT_ABOVE             30   /* temperature */
+#define HOT_ABOVE             33   /* temperature */
 #define COLD_BELOW            12   /* temperature */
 #define DARK_BELOW            15   /* light; no upper limit for light */
 
@@ -39,7 +41,7 @@
 #define HAPPY_MOISTURE_HIGH   70
 #define HAPPY_LIGHT_LOW       30
 #define HAPPY_TEMP_LOW        16
-#define HAPPY_TEMP_HIGH       26
+#define HAPPY_TEMP_HIGH       30
 
 /* ---- Comparisons with hysteresis ----
  * "sticky" is true while the plant is already in the state this check leads

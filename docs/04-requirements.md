@@ -52,10 +52,10 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 
 | Mood | Rule |
 | --- | --- |
-| Dead | M < 10, T < 5 or T ≥ 35 |
-| Sad | M < 25 THIRSTY, M > 80 SOGGY, L < 15 DARK, T < 12 COLD, T > 30 HOT |
-| Okay | M 25–40 or 70–80, L 15–30, T 12–16 or 26–30 |
-| Happy | M 40–70, L ≥ 30, T 16–26 |
+| Dead | M < 10, T < 5 or T ≥ 38 |
+| Sad | M < 25 THIRSTY, M > 80 SOGGY, L < 15 DARK, T < 12 COLD, T > 33 HOT |
+| Okay | M 25–40 or 70–80, L 15–30, T 12–16 or 30–33 |
+| Happy | M 40–70, L ≥ 30, T 16–30 |
 
 ## 5. Auto-waterer (real-time control, spec 4)
 

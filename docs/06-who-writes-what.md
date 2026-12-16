@@ -43,5 +43,5 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Mood rules | `components/logic/mood*` | Done |
 | Tick ISR | `components/drivers/tick*` | Done but not tested (waiting for ctrl task to be done) |
 | `ctrl` task, against stub sensors and pump | `main/tasks/ctrl_task.c` | Done |
-| `ctrl` task on the real hardware | `main/tasks/ctrl_task.c` | Not started |
+| `ctrl` task on the real hardware | `main/tasks/ctrl_task.c` | Done (needs to be tested) |
 | 3D-printed case: print files and CAD source | `case/` | In progress |
