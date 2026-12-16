@@ -32,8 +32,8 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Speaker | `components/drivers/speaker*` | In progress: driver written; the speaker isn't on the board yet (add-on) |
 | LCD driver | `components/drivers/lcd*` | Done |
 | Hardware bring-up test app | `firmware/test/bringup/` | Done |
-| Faces | `components/drivers/faces*` | Not started |
-| `display` task | `main/tasks/display_task.c` | Not started |
+| Faces | `components/drivers/faces*` | In progress: written, to check on the screen (bring-up key 5) |
+| `display` task | `main/tasks/display_task.c` | In progress: face, mood and readings done; sound and redraw timing to do |
 
 ## David – the control loop and the case
 

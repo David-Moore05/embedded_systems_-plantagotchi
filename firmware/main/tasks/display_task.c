@@ -1,8 +1,9 @@
 /*
- * display_task.c – Draws the face, mood and readings: core 1 (IO3, IO6, IO7).
+ * display_task.c – Draws the face, mood and readings: core 1 (IO3, IO6).
  *
- * Woken by a new plant state on mood_mbox. It will redraw the changed LCD
- * fields and play the new mood's sound. For now it only waits.
+ * Woken by a new plant state on mood_mbox, which it hands to screen_draw()
+ * (drivers/screen.c) to lay out on the LCD. The only task that touches the
+ * LCD. Sound (IO7) and redraw timing (T2) are still to come.
  */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -11,6 +12,7 @@
 #include "config.h"
 #include "plant_types.h"
 #include "tasks.h"
+#include "screen.h"
 
 #define TASK_NAME "display"
 
@@ -20,7 +22,7 @@ static void display_task(void *arg)
 
     for (;;) {
         if (xQueueReceive(mood_mbox, &state, portMAX_DELAY) == pdTRUE) {
-            /* TODO: redraw what changed */
+            screen_draw(&state);
         }
     }
 }

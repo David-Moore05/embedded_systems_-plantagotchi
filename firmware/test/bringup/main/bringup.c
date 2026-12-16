@@ -19,6 +19,7 @@
 #include "config.h"
 #include "lcd.h"
 #include "pump.h"
+#include "screen.h"
 #include "sensors.h"
 #include "speaker.h"
 
@@ -28,12 +29,14 @@ static const char *TAG = "bringup";
 #define CONSOLE_UART        UART_NUM_0
 #define UART_RX_BUF_BYTES   256   /* the driver's minimum is above the FIFO size */
 #define US_PER_MS           1000
+#define MS_PER_S            1000
 
 #define KEY_ALL_OFF   '0'
 #define KEY_LCD       '1'
 #define KEY_PUMP      '2'
 #define KEY_SPEAKER   '3'
 #define KEY_SENSORS   '4'
+#define KEY_FACES     '5'
 
 #define LCD_TITLE           "I'm Plantagotchi"  /* exactly 16 chars: one full row */
 #define LCD_COUNTER_FMT     "Count %lu"
@@ -41,6 +44,7 @@ static const char *TAG = "bringup";
 #define PUMP_HALF_PERIOD_MS 500   /* on 0.5 s, off 0.5 s: 1 Hz */
 #define SENSORS_PERIOD_MS   500
 #define NOTE_GAP_MS         50    /* silence between notes, so they sound separate */
+#define FACE_PERIOD_MS      2000  /* how long each face stays up */
 
 /* One note of the speaker test. A freq_hz of 0 is a rest. */
 typedef struct {
@@ -56,16 +60,26 @@ static const note_t SPEAKER_TUNE[] = {
 };
 #define SPEAKER_TUNE_LEN  (sizeof(SPEAKER_TUNE) / sizeof(SPEAKER_TUNE[0]))
 
+/* The faces test: each mood with made-up readings that fit it. */
+static const plant_state_t FACE_DEMOS[] = {
+    { .reading = { 52, 70, 21.0f }, .mood = MOOD_HAPPY, .reason = REASON_NONE },
+    { .reading = { 33, 45, 19.0f }, .mood = MOOD_OKAY,  .reason = REASON_NONE },
+    { .reading = { 18, 60, 22.0f }, .mood = MOOD_SAD,   .reason = REASON_THIRSTY },
+    { .reading = {  4, 12, 35.0f }, .mood = MOOD_DEAD,  .reason = REASON_NONE },
+};
+#define FACE_DEMOS_LEN  (sizeof(FACE_DEMOS) / sizeof(FACE_DEMOS[0]))
+
 /* Which drivers started, so a test whose driver failed is never run. */
 static bool s_lcd_ok, s_pump_ok, s_sensors_ok, s_speaker_ok, s_keys_ok;
 
 /* The state of each test. A test runs while its *_on flag is set; its
  * next_ms is when it next has something to do. */
-static bool s_lcd_on, s_pump_on, s_speaker_on, s_sensors_on;
-static int64_t s_lcd_next_ms, s_pump_next_ms, s_speaker_next_ms, s_sensors_next_ms;
+static bool s_lcd_on, s_pump_on, s_speaker_on, s_sensors_on, s_faces_on;
+static int64_t s_lcd_next_ms, s_pump_next_ms, s_speaker_next_ms, s_sensors_next_ms, s_faces_next_ms;
 static uint32_t s_lcd_count;
 static bool s_pump_lit;
 static size_t s_note;
+static size_t s_face;
 
 static int64_t now_ms(void)
 {
@@ -79,10 +93,11 @@ static void print_menu(void)
            "  %c  Pump LED: blink at 1 Hz\n"
            "  %c  Speaker: 440 Hz beep, then a C major scale\n"
            "  %c  Sensors: raw, mV and value every %d ms\n"
+           "  %c  Faces: each mood's face with made-up readings, %d s each\n"
            "  %c  Everything off\n"
            "Any other key shows this menu again.\n\n",
            KEY_LCD, LCD_TITLE, KEY_PUMP, KEY_SPEAKER, KEY_SENSORS, SENSORS_PERIOD_MS,
-           KEY_ALL_OFF);
+           KEY_FACES, FACE_PERIOD_MS / MS_PER_S, KEY_ALL_OFF);
 }
 
 /* Logs a driver's init result and returns whether it worked. */
@@ -117,7 +132,7 @@ static void init_drivers(void)
 
 static void all_off(void)
 {
-    s_lcd_on = s_pump_on = s_speaker_on = s_sensors_on = false;
+    s_lcd_on = s_pump_on = s_speaker_on = s_sensors_on = s_faces_on = false;
     lcd_clear();
     pump_set(false);
     speaker_off();
@@ -145,6 +160,7 @@ static void handle_key(int key)
         break;
     case KEY_LCD:
         if (start("LCD", s_lcd_ok, &s_lcd_on, &s_lcd_next_ms)) {
+            s_faces_on = false;  /* both tests use the whole screen */
             s_lcd_count = 0;
             lcd_clear();
             lcd_write_at(0, 0, LCD_TITLE);
@@ -160,6 +176,14 @@ static void handle_key(int key)
         break;
     case KEY_SENSORS:
         start("Sensors", s_sensors_ok, &s_sensors_on, &s_sensors_next_ms);
+        break;
+    case KEY_FACES:
+        if (start("Faces", s_lcd_ok, &s_faces_on, &s_faces_next_ms)) {
+            s_lcd_on = false;  /* both tests use the whole screen */
+            s_face = 0;
+            lcd_clear();
+            screen_reset();
+        }
         break;
     case '\r':
     case '\n':
@@ -225,6 +249,13 @@ static void step_sensors(int64_t now)
            raw.temp.raw, raw.temp.mv, reading.temp_c);
 }
 
+static void step_faces(int64_t now)
+{
+    screen_draw(&FACE_DEMOS[s_face]);
+    s_face = (s_face + 1) % FACE_DEMOS_LEN;
+    s_faces_next_ms = now + FACE_PERIOD_MS;
+}
+
 /* Runs step if the test is on and its time has come. */
 static void run_if_due(bool on, int64_t next_ms, int64_t now, void (*step)(int64_t))
 {
@@ -248,6 +279,7 @@ void app_main(void)
         run_if_due(s_pump_on, s_pump_next_ms, now, step_pump);
         run_if_due(s_speaker_on, s_speaker_next_ms, now, step_speaker);
         run_if_due(s_sensors_on, s_sensors_next_ms, now, step_sensors);
+        run_if_due(s_faces_on, s_faces_next_ms, now, step_faces);
         vTaskDelay(pdMS_TO_TICKS(LOOP_MS));
     }
 }
