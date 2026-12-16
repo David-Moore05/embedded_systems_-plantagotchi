@@ -44,7 +44,7 @@ All analog sensors go on ADC1 pins, because ADC2 stops working while Wi-Fi is on
 
 | Part | Purpose | Interface | Pin (GPIO) | Notes |
 | --- | --- | --- | --- | --- |
-| DFRobot capacitive moisture sensor V2 | Moisture % | ADC1 | 36 | Powered from 3.3 V. Wetter reads lower. Calibrate dry (air) and wet (water) to 0–100% |
+| DFRobot Moisture Sensor V2 | Moisture % | ADC1 | 36 | Powered from 3.3 V. Wetter reads higher. Calibrate dry (air) and wet (water) to 0–100% |
 | PT5I850AC phototransistor + resistor to GND | Light % | ADC1 | 39 | Brighter reads higher. Calibrate dark and bright readings |
 | LM35 temperature sensor (3 pins: +Vs, Vout, GND) | °C | ADC1 | 34 | Needs a 4–30 V supply, so power it from 5 V, not 3.3 V. Vout is 10 mV per °C (0.2 V at 20 °C), safe for the ADC. Use 0 dB attenuation; readings below about 10 °C are unreliable on the ESP32's ADC |
 | 16x2 LCD (HD44780, no backpack) | Face and readings | 4-bit parallel, GPIO | RS 16, E 17, D4–D7 18, 19, 21, 22 | RW tied to GND: see the LCD note below |

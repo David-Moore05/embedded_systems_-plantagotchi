@@ -91,7 +91,7 @@ Each peripheral has exactly one owner task, so two tasks can never fight over th
 
 | Peripheral | What it's for | How it's driven | Owner |
 | --- | --- | --- | --- |
-| Capacitive soil moisture sensor | Moisture, 0–100 % (wetter reads lower) | ADC1 (one-shot reads) | `ctrl` |
+| DFRobot soil moisture sensor | Moisture, 0–100 % (wetter reads higher) | ADC1 (one-shot reads) | `ctrl` |
 | Phototransistor | Light, 0–100 % (brighter reads higher) | ADC1 | `ctrl` |
 | LM35 | Temperature in °C (10 mV per °C) | ADC1 | `ctrl` |
 | Blue LED | Stands in for the pump | GPIO on/off | `ctrl` |

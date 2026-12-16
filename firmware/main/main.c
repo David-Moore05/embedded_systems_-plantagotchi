@@ -1,8 +1,7 @@
 /*
  * main.c – Starts the Plantagotchi.
  *
- * app_main follows the start-up order in docs/05-architecture.md. Steps that
- * aren't written yet are marked TODO and filled in as each area is done.
+ * app_main follows the start-up order in docs/05-architecture.md.
  */
 #include "nvs_flash.h"
 #include "esp_err.h"
@@ -10,6 +9,10 @@
 #include "tasks.h"
 #include "config.h"
 #include "tick.h"
+#include "sensors.h"
+#include "pump.h"
+#include "lcd.h"
+#include "speaker.h"
 #include "wifi.h"
 #include "mqtt.h"
 
@@ -24,6 +27,25 @@ static void nvs_init(void)
     ESP_ERROR_CHECK(err);
 }
 
+/* Starts every driver with the pins in config.h. A wiring fault stops the
+ * board here, at boot, rather than showing up later. */
+static void drivers_init(void)
+{
+    const sensors_pins_t sensor_pins = {
+        .moisture_gpio = MOISTURE_GPIO,
+        .light_gpio = LIGHT_GPIO,
+        .temp_gpio = TEMP_GPIO,
+    };
+    const lcd_pins_t lcd_pins = {
+        .rs = LCD_RS_GPIO, .e = LCD_E_GPIO,
+        .d4 = LCD_D4_GPIO, .d5 = LCD_D5_GPIO, .d6 = LCD_D6_GPIO, .d7 = LCD_D7_GPIO,
+    };
+    ESP_ERROR_CHECK(sensors_init(&sensor_pins));
+    ESP_ERROR_CHECK(pump_init(PUMP_LED_GPIO));   /* starts with the pump off */
+    ESP_ERROR_CHECK(lcd_init(&lcd_pins));
+    ESP_ERROR_CHECK(speaker_init(SPEAKER_GPIO));
+}
+
 void app_main(void)
 {
     /* 1. NVS */
@@ -32,7 +54,8 @@ void app_main(void)
     /* 2. Queues, mailboxes and the event group */
     app_queues_init();
 
-    /* 3. Drivers: sensors, LCD, speaker, pump off (TODO: needs the pins) */
+    /* 3. Drivers: sensors, pump off, LCD, speaker */
+    drivers_init();
 
     /* 4. Tasks, pinned to their cores. ctrl's handle goes to the tick timer
      * in step 6. */

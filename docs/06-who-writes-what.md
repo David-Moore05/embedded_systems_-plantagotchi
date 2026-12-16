@@ -9,7 +9,7 @@ Everything below is in the order to work on it. Update the Status column as you 
 | Area | Files | Status |
 | --- | --- | --- |
 | Project docs | `docs/`, `CLAUDE.md` | Done |
-| Project setup | `firmware/`, `main/main.c`, `main/config.h` | Blocked on pins from `07-wiring.md` |
+| Project setup | `firmware/`, `main/main.c`, `main/config.h` | In progress: the real drivers are started; needs a board test |
 | Shared types | `components/logic/plant_types.h`, `components/logic/settings.h` | Done |
 | Every module's header | all other `*.h` | Done |
 | Queues and message types | `main/app_queues.c/.h`, `main/app_msgs.h` | Done |
