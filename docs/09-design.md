@@ -91,7 +91,7 @@ Each peripheral has exactly one owner task, so two tasks can never fight over th
 
 | Peripheral | What it's for | How it's driven | Owner |
 | --- | --- | --- | --- |
-| Capacitive soil moisture sensor | Moisture, 0–100 % (wetter reads lower) | ADC1 (one-shot reads) | `ctrl` |
+| DFRobot soil moisture sensor | Moisture, 0–100 % (wetter reads higher) | ADC1 (one-shot reads) | `ctrl` |
 | Phototransistor | Light, 0–100 % (brighter reads higher) | ADC1 | `ctrl` |
 | LM35 | Temperature in °C (10 mV per °C) | ADC1 | `ctrl` |
 | Blue LED | Stands in for the pump | GPIO on/off | `ctrl` |
@@ -118,7 +118,7 @@ The sensors use **ADC1** only, because ADC2 stops working while Wi-Fi is on. The
 
 The pump can therefore run for at most 5 s in every 65 s, however wrong the sensor is. Each change also sends a `pump` event, so the host sees *watering → lockout* and can tell something is wrong.
 
-**Wrong readings are visible.** Every reading goes into telemetry, and an impossible value pushes the mood to Sad or Dead. For example, a temperature far outside 5–35 °C reads as Dead. A faulty sensor shows up on the face and on the host, rather than failing silently.
+**Wrong readings are visible.** Every reading goes into telemetry, and an impossible value pushes the mood to Sad or Dead. For example, a temperature far outside 5–38 °C reads as Dead. A faulty sensor shows up on the face and on the host, rather than failing silently.
 
 > **Open:** 05 says sensor errors are "counted and reported in stats", but the stats message has no field for the count yet. The `ctrl` and `stats` owners should agree where it goes.
 

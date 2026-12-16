@@ -33,7 +33,7 @@ The Plantagotchi is a plant pot companion. It reads soil moisture, light and tem
 
 | ID | Requirement |
 | --- | --- |
-| IO1 | Must read soil moisture (capacitive sensor, ADC1, GPIO 36) and light (phototransistor, ADC1, GPIO 39) as 0–100 %, using calibrated dry/wet and dark/bright values. |
+| IO1 | Must read soil moisture (DFRobot Moisture Sensor V2, ADC1, GPIO 36) and light (phototransistor, ADC1, GPIO 39) as 0–100 %, using calibrated dry/wet and dark/bright values. |
 | IO2 | Must read temperature in °C from an LM35 (ADC1, GPIO 34, 5 V supply), using T = Vout (mV) / 10. |
 | IO3 | Must show a mood face (6 custom glyphs) and mood text on LCD row 0, and `M<m> L<l> T<t>C` on row 1, over the LCD's 4-bit parallel bus (RS 16, E 17, D4–D7 on 18, 19, 21, 22). |
 | IO4 | Dropped: the RGB LED was removed from the design. |
