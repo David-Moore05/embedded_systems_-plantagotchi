@@ -1,5 +1,5 @@
 # drivers – thin wrappers over the ESP-IDF drivers for each part.
-# Headers only for now; each .c file is added as its driver is written.
-idf_component_register(SRCS "tick.c"
+# Each .c file is added here as its driver is written.
+idf_component_register(SRCS "lcd.c" "sensors.c" "pump.c" "speaker.c" "tick.c"
                        INCLUDE_DIRS "."
-                       REQUIRES logic esp_driver_i2c esp_driver_gptimer)
+                       REQUIRES logic esp_adc esp_driver_gpio esp_driver_ledc esp_driver_gptimer esp_timer)

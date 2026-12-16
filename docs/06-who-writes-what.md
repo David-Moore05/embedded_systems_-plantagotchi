@@ -26,11 +26,12 @@ Everything below is in the order to work on it. Update the Status column as you 
 
 | Area | Files | Status |
 | --- | --- | --- |
-| Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | Not started |
-| Sensors and calibration | `components/drivers/sensors*` | Not started |
-| Pump LED | `components/drivers/pump*` | Not started |
-| Speaker | `components/drivers/speaker*` | In progress |
-| LCD driver | `components/drivers/lcd*` | Not started |
+| Wiring the circuit, and the wiring doc | `docs/07-wiring.md` | Done |
+| Sensors and calibration | `components/drivers/sensors*` | Done |
+| Pump LED | `components/drivers/pump*` | Done |
+| Speaker | `components/drivers/speaker*` | In progress: driver written; the speaker isn't on the board yet (add-on) |
+| LCD driver | `components/drivers/lcd*` | Done |
+| Hardware bring-up test app | `firmware/test/bringup/` | Done |
 | Faces | `components/drivers/faces*` | Not started |
 | `display` task | `main/tasks/display_task.c` | Not started |
 
